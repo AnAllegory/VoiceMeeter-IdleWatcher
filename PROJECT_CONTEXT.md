@@ -461,8 +461,7 @@ This section supersedes the earlier clean-guest pending statements in sections 1
 - PR #48 corrected the PR #22 readiness wording in this handover and recorded the site-link correction in the changelog.
 - PR #22 merged the historical inspection workflow into `main` (merge commit `8817463fd849b710677a97f6508790729a6b0c5d`). Both PR-head checks passed before merge, and main CI run #171 passed on the merge commit. The source branch was deleted after merge.
 - No runtime source, tags, releases or Portable ZIP artifacts were changed by these documentation/site/workflow-maintenance PRs.
-- PR #46 updated this handover and the Unreleased changelog with run #15, the Codex finding status and the evidence boundaries.
-- No runtime source, tags, releases or Portable ZIP artifacts were changed by these documentation/site PRs.
+
 
 ### PR #22 — historical ZIP security workflow review
 
