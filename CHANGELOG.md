@@ -11,7 +11,9 @@ The v1.0.0 release was published on 2026-11-19, v1.0.5 on 2026-11-22 and v1.0.6 
 - Refresh PROJECT_CONTEXT.md as a durable recovery handover, with a Russian quick-resume section, the current Google Search Console / Microsoft Defender evidence boundaries, the Hyper-V lab configuration and explicit pending test steps.
 - Record the current chat-reset procedure and the rule to preserve unknowns as unknowns. Documentation only; no runtime source, dependencies, CI, tags, releases or distribution artifacts are changed.
 - Extend the historical Portable ZIP security review with clean Windows 11 guest scans, byte-for-byte source comparisons, a limited missing-DLL startup-failure test and a manual review of all seven runtime/source files. No runtime code, tags, releases or ZIP distribution status are changed.
-- Clarify the GitHub Pages distribution notice so project-built Portable ZIP downloads are distinguished from GitHub-generated source archives; correct the Russian README's v1.0.6 target-PC test date and evidence boundary; separate maintainer reference records from user/contributor documentation; and refresh the homepage sitemap timestamp after the 2026-11-29 site update. Documentation and metadata only; no runtime code, dependencies, tags, releases or distribution artifacts are changed.
+- Clarify the GitHub Pages distribution notice by distinguishing project-built Portable ZIP downloads from GitHub-generated source archives.
+- Correct the Russian README's v1.0.6 target-PC test date and evidence boundary; group user/contributor documentation separately from maintainer reference records in both READMEs.
+- Refresh the homepage sitemap timestamp following the 2026-11-29 site update. Documentation and metadata only; no runtime code, dependencies, tags, releases or distribution artifacts are changed.
 
 ## [1.0.6] - 2026-11-24
 
