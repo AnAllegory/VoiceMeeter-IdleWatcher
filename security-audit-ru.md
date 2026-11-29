@@ -87,7 +87,7 @@ footer{padding:0 18px 34px;text-align:center;color:var(--muted);font-size:.9rem}
 7. сравнил файлы реализации и конфигурации v1.0.6 с соответствующими файлами исходного дерева v1.0.6;
 8. выполнил ограниченный статический поиск по заданным шаблонам и попытался запустить выборочное сканирование Microsoft Defender; завершение сканирования на hosted runner не было подтверждено.
 
-Ни один файл проекта не запускался. Сценарий проверки находится во [временной ветке security-review](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/security-review/historical-zip-scan-2026-11-26/.github/workflows/historical-zip-security-review.yml). Окончательный запуск завершился успешно: [GitHub Actions, запуск 45856043583](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/45856043583).
+Ни один файл проекта не запускался. Сценарий проверки находится во [временной ветке security-review](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/36e33539e116dcf42a75fc8e5ebf426d9786dedf/.github/workflows/historical-zip-security-review.yml). Окончательный запуск завершился успешно: [GitHub Actions, запуск 45856043583](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/45856043583).
 
 ## 4. Результаты проверки целостности архивов
 
