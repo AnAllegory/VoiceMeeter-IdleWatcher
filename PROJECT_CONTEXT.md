@@ -458,12 +458,21 @@ This section supersedes the earlier clean-guest pending statements in sections 1
 
 ### PR #22 — historical ZIP security workflow review
 
-PR #22 remained open and unmerged at the time of this review. The Codex review raised two findings; the actual run log refines their status:
+PR #22 remained open and unmerged at the time of this review. Its workflow has since been revised and the original Codex findings have been answered/resolved. The actual run logs refine their status:
 
 - **History-fetch concern (P1): not reproduced in the recorded run.** The 2026-11-26 run #45856043583 logged checkout depth 1, then successfully ran `git fetch --no-tags origin gh-pages`. The historical source commit was available, and both ZIP Git blobs were recovered. Do not describe the workflow as having failed to retrieve history in that run. The review suggestion to force `fetch-depth: 0` is not established as necessary by this evidence.
-- **Defender completion concern (P2): confirmed as an evidence gap.** The log shows `Start-MpScan` returned without an execution error at 16:09:32.5120754Z; `Get-MpThreatDetection` was queried at 16:09:32.5444993Z, about 32 ms later. The workflow did not capture a matching Defender scan-completion or cancellation event, or otherwise verify that the custom scan had finished. This does not prove that the scan was still running; it means completion was not established by the captured evidence.
-- Microsoft documents Windows Defender Operational event 1000 as scan started, 1001 as scan finished, and 1002 as scan stopped before completion. A future workflow revision should correlate these events to the specific custom scan and treat cancellation, missing events or timeout as inconclusive before interpreting detection history.
+- **Defender completion concern (P2): fixed and tested for the updated workflow.** The 26 November run #12 still has an evidence gap: `Start-MpScan` returned at 16:09:32.5120754Z and `Get-MpThreatDetection` was queried at 16:09:32.5444993Z, about 32 ms later, without a captured completion/cancellation event. The updated workflow correlates event 1000 with event 1001 or 1002 by Scan ID before reading detection history. Run #15 (46238784871) recorded matching start/completion events and queried detection history only afterward. The earlier run remains inconclusive; the new run validates the revised sequence.
+- Microsoft documents Windows Defender Operational event 1000 as scan started, 1001 as scan finished, and 1002 as scan stopped before completion. The updated workflow now correlates these events by Scan ID, reads detection history only after event 1001, and treats cancellation, missing events, timeout or unavailable history as inconclusive.
 - The hosted-runner Defender status also showed real-time protection, behavior monitoring and IOAV disabled. Its immediate empty detection-history query is not a confirmed completed clean scan.
+
+
+### Updated workflow run #15 — 29 November 2026
+
+- The revised workflow completed successfully on Windows Server 2025 Datacenter: [Actions run #46238784871](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/46238784871).
+- Defender Operational event 1000 and event 1001 shared Scan ID `{F1DA52F5-EFD0-47B2-843A-BD145AB04E4D}`. The script queried `Get-MpThreatDetection` only after event 1001 and found no matching entries for the scanned working directory. The workflow recorded `DEFENDER_SCAN_STATUS=COMPLETED`.
+- The runner reported Defender service/antivirus enabled, but real-time protection, behavior monitoring and IOAV disabled. Security Intelligence was 1.463.522.0 (updated 2026-11-29 01:30:57). This is a bounded completed custom scan on that hosted runner, not an equivalent fully protected Windows 11 test or safety certificate.
+- The same run passed ZIP validation: v1.0.5 standard central-directory checks passed; v1.0.6 retained the confirmed standard-layout defect, with all eight local CRC32 checks passing and the diagnostic 44-byte interpretation matching all entries.
+- The PR-head Windows PowerShell 5.1/project-contract workflow and PSScriptAnalyzer also passed (run #46238788000). Both Codex review threads were answered; P1 was closed as not reproduced and P2 was closed after the corrected event-correlation logic passed the hosted run.
 
 ### Evidence that remains separate
 
