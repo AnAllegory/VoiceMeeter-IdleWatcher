@@ -15,6 +15,7 @@ The v1.0.0 release was published on 2026-11-19, v1.0.5 on 2026-11-22 and v1.0.6 
 - Correct the Russian README's v1.0.6 target-PC test date and evidence boundary; group user/contributor documentation separately from maintainer reference records in both READMEs.
 - Refresh the homepage sitemap timestamp following the 2026-11-29 site update. Documentation and metadata only; no runtime code, dependencies, tags, releases or distribution artifacts are changed.
 - Clarify in both historical ZIP audit reports that the 2026-11-26 hosted-runner Defender command returned and its detection history was queried about 32 ms later without a captured completion/cancellation signal; distinguish this from the separate completed guest scans. Record the PR #22 review evidence and revised finding status in PROJECT_CONTEXT.md.
+- Add the 29 November hosted-runner run #15 result to both historical ZIP audit reports and PROJECT_CONTEXT.md: event 1000/1001 correlated by Scan ID, detection history queried after confirmed completion, and no matching detections on a runner with real-time/behavior/IOAV protections disabled. Preserve the distinction from the inconclusive 26 November run and the separate protected Windows 11 guest scans.
 
 ## [1.0.6] - 2026-11-24
 
