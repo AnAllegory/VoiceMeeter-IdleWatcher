@@ -85,7 +85,7 @@ The workflow:
 5. parsed the End of Central Directory (EOCD) record and the central directory;
 6. performed a diagnostic 44-byte central-record interpretation on v1.0.6 to determine whether the entries consistently matched the local-file headers;
 7. compared v1.0.6 implementation/configuration files with the checked-out v1.0.6 source tree; and
-8. ran limited static pattern searches and a Microsoft Defender custom scan.
+8. ran limited static pattern searches and attempted a Microsoft Defender custom scan; the hosted-runner scan's completion was not verified.
 
 No project file was executed. The inspection workflow is available in the [security-review branch](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/security-review/historical-zip-scan-2026-11-26/.github/workflows/historical-zip-security-review.yml). The final run completed successfully: [GitHub Actions run 45856043583](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/45856043583).
 
@@ -154,7 +154,9 @@ On the GitHub-hosted Windows Server 2025 runner:
 
 The platform's Defender signature version at scan time was `1.463.480.0`.
 
-**Interpretation:** This is a recorded no-detection result from a custom scan on that hosted runner. Because real-time protection, behavior monitoring, and IOAV were disabled, it is not equivalent to testing the packages on a normal, fully protected Windows 11 system. It also does not reproduce browser download reputation, Microsoft SmartScreen, or Google Safe Browsing decisions.
+**Interpretation:** The workflow recorded an empty Defender detection-history query immediately after invoking a custom scan on that hosted runner. The job log shows `Start-MpScan` returned without an error at 16:09:32.512 UTC and `Get-MpThreatDetection` was queried at 16:09:32.544 UTC, about 32 ms later. The workflow did not capture a matching scan-completion or cancellation event, or otherwise verify that this on-demand scan had finished. Treat this hosted-runner result as an attempted scan with an immediate empty detection-history query, **not as a confirmed completed clean scan**. Microsoft documents Windows Defender Operational event 1000 as scan started, 1001 as scan finished, and 1002 as scan stopped before completion ([event IDs and descriptions](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus)).
+
+Real-time protection, behavior monitoring, and IOAV were also disabled on the hosted runner, so this result is not equivalent to testing the packages on a normal, fully protected Windows 11 system. It does not reproduce browser download reputation, Microsoft SmartScreen, or Google Safe Browsing decisions. Keep it separate from the completed explicit scans on the clean Windows 11 guest described in Addendum 11.
 
 ## 8. Conclusions
 
