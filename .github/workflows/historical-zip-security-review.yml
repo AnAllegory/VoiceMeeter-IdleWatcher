@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - security-review/historical-zip-scan-2026-11-26
+  workflow_dispatch:
 
 permissions:
   contents: read
