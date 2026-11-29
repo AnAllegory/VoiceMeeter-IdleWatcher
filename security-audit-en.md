@@ -87,7 +87,7 @@ The workflow:
 7. compared v1.0.6 implementation/configuration files with the checked-out v1.0.6 source tree; and
 8. ran limited static pattern searches and attempted a Microsoft Defender custom scan; the hosted-runner scan's completion was not verified.
 
-No project file was executed. The inspection workflow is available in the [security-review branch](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/security-review/historical-zip-scan-2026-11-26/.github/workflows/historical-zip-security-review.yml). The final run completed successfully: [GitHub Actions run 45856043583](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/45856043583).
+No project file was executed. The inspection workflow is available in the [security-review branch](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/36e33539e116dcf42a75fc8e5ebf426d9786dedf/.github/workflows/historical-zip-security-review.yml). The final run completed successfully: [GitHub Actions run 45856043583](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/45856043583).
 
 ## 4. Archive integrity results
 
