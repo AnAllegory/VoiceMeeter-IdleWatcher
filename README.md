@@ -127,21 +127,28 @@ The maintainer-reported v1.0.6 target-PC test on 2026-11-24 confirmed the immedi
 
 ## Documentation
 
-- [Repository history and modular integration](REPOSITORY_LINEAGE.md)
+### Project and user documentation
+
 - [How to automatically shut down VoiceMeeter after inactivity](https://anallegory.github.io/VoiceMeeter-IdleWatcher/voice-meeter-idle-shutdown-guide-en/)
+- [Repository history and modular integration](REPOSITORY_LINEAGE.md)
 - [Contributing guidelines](CONTRIBUTING.md) ([Russian version](CONTRIBUTING.ru.md))
 - [Security policy](SECURITY.md)
 - [Project roadmap and deliberate scope](ROADMAP.md)
 - [Architecture and control flow](ARCHITECTURE.md)
 - [Change history](CHANGELOG.md)
-- [Maintainer handover and runtime evidence](PROJECT_CONTEXT.md)
-- [Historical technical review brief](GROK_REVIEW_BRIEF.md)
-- [Review and maintenance rules](AGENTS.md)
 - [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md)
 - [Release notes v1.0.6](RELEASE_NOTES_v1.0.6.md)
 - [Historical release notes v1.0.5](RELEASE_NOTES_v1.0.5.md)
 - [Release notes v1.0.0](RELEASE_NOTES_v1.0.0.md)
 - [MIT License](LICENSE)
 - [Russian README](README.ru.md)
+
+### Maintainer and historical records
+
+The following files describe internal maintenance context and review history; they are not installation instructions.
+
+- [Maintainer handover and runtime evidence](PROJECT_CONTEXT.md)
+- [Review and maintenance rules](AGENTS.md)
+- [Historical technical review brief](GROK_REVIEW_BRIEF.md)
 
 The implementation and current workflow are authoritative for actual behavior. Documentation must be updated whenever source behavior changes.
