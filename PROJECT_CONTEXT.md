@@ -1,13 +1,81 @@
 # VoiceMeeter IdleWatcher — Project Context / Handover
 
-**Last reviewed:** 2026-11-24  
+**Last reviewed:** 2026-11-29  
 **Current repository:** AnAllegory/VoiceMeeter-IdleWatcher  
 **Default branch:** main  
 **Visibility:** Public  
 **Source baseline:** v1.0.6 merged, target-PC validated and published as the latest stable GitHub Release  
-**Status:** The v1.0.6 source integration was merged through PR #13 on 2026-11-24 (merge commit `c71b20d6f4b6987be3b66758073fe325fddb4209`). PR #15 added the published Defender notice and produced release commit `d693ae05e28199b40ed10feae24c42b0a96d9f40`, to which the immutable `v1.0.6` tag points. The stable GitHub Release and Portable ZIP were initially published on 2026-11-24. The Portable ZIP download path and public website ZIP links were withdrawn on 2026-11-25; ready-to-run ZIP distribution is temporarily paused while the Google Search Console and Microsoft Defender detections are investigated. The v1.0.6 tag and GitHub Release remain unchanged; the detections do not establish whether the packages are malicious or false positives. PR #17 reconciled release documentation on `main`; PR #18 updated the tagged source links on `gh-pages`. The v1.0.5 tag remains unchanged at `ad60060dbe45323fb7c782ba6d4aa6df6b0b502f`, with its historical discussion at [#11](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/discussions/11). The current release is [v1.0.6](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/releases/tag/v1.0.6).
+**Status:** The v1.0.6 source integration was merged through PR #13 on 2026-11-24 (merge commit `c71b20d6f4b6987be3b66758073fe325fddb4209`). PR #15 added the published Defender notice and produced release commit `d693ae05e28199b40ed10feae24c42b0a96d9f40`, to which the immutable `v1.0.6` tag points. The stable GitHub Release and Portable ZIP were initially published on 2026-11-24. The Portable ZIP download path and public website ZIP links were withdrawn on 2026-11-25; ready-to-run ZIP distribution is temporarily paused while the Google Search Console and Microsoft Defender detections are investigated. The v1.0.6 tag and GitHub Release remain unchanged; the detections do not establish whether the packages are malicious or false positives. PR #17 reconciled release documentation on `main`; PR #18 updated the tagged source links on `gh-pages`. The v1.0.5 tag remains unchanged at `ad60060dbe45323fb7c782ba6d4aa6df6b0b502f`, with its historical discussion at [#11](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/discussions/11). The current release is [v1.0.6](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/releases/tag/v1.0.6). As of 2026-11-27, clean-guest Defender scans have completed for both historical ZIPs and extracted folders with no detections in that guest; a limited v1.0.6 missing-DLL startup-failure test and manual source review are also complete. On 2026-11-29, updated hosted-runner workflow run #15 confirmed a completed Defender custom scan through matching Operational events 1000/1001 and returned no matching detection-history entries for the scanned working directory. Real-time protection, behavior monitoring and IOAV were disabled on that runner, so this remains bounded evidence rather than a safety certificate; the 26 November hosted-runner attempt remains inconclusive. The host Wacatac detection, Google Search Console warning, v1.0.6 ZIP packaging cause, SmartScreen reputation and full VoiceMeeter runtime behavior remain unresolved.
 
 > For a new review or development session: read this document, REPOSITORY_LINEAGE.md, ARCHITECTURE.md, CHANGELOG.md, ROADMAP.md, SECURITY.md and AGENTS.md, then inspect the actual source files and the public modular workflow. The current source is authoritative if documentation and code ever disagree.
+
+
+## Краткая памятка для восстановления контекста (RU) — 2026-11-29
+
+Это главный файл передачи проекта следующему чату или сопровождающему. Он собран из канонических документов и истории репозитория, доступных файлов Библиотеки и текущего диалога; это **не полный экспорт всех прежних переписок**. Автоматически прочитать весь архив чатов не удалось, поэтому пробелы отмечены явно. Сначала прочитать этот раздел, затем технические разделы ниже и документы из карты документации. При расхождении между пересказом и репозиторием приоритет имеют актуальный исходный код, workflow и подтверждённые журналы.
+
+**Обновление на 29 ноября 2026 года:** PR #39, #42, #43 и #45 по сайту, а также PR #40, #41, #44 и #46 по документации объединены. Главная страница различает проектные Portable ZIP и автоматически создаваемые GitHub архивы исходников; обе страницы аудита описывают завершённый hosted-runner scan №15 и его ограничения; handover и changelog обновлены. PR #22 остаётся открытым и не объединённым. Его актуальный workflow успешно завершил run №15: события Defender 1000/1001 совпали по Scan ID, а последующий запрос истории обнаружений не вернул совпадений для проверяемой папки. На hosted runner были выключены Real-time Protection, Behavior Monitoring и IOAV, поэтому это ограниченный результат, не сертификат безопасности и не основание возобновлять ZIP-распространение. Предыдущий hosted-runner запуск 26 ноября остаётся неподтверждённым. Обе проверки CI для PR #22 прошли, Codex завершил повторный просмотр без серьёзных замечаний; замечания P1/P2 отмечены как resolved. Main CI после PR #46 также завершился успешно (run #167). Подробности и ограничения приведены в разделе 17 ниже.
+
+### Проект и текущее состояние
+
+- Канонический репозиторий: [AnAllegory/VoiceMeeter-IdleWatcher](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher), ветка main. Историческая Beta-ветка не является каноническим источником.
+- Последний опубликованный стабильный релиз: **v1.0.6**. Неизменяемые теги и релизы не перемещать.
+- Распространение готовых ZIP-пакетов приостановлено. Не запускать ранее скачанные Portable ZIP, не отключать Defender и не восстанавливать архивы из карантина.
+- Причина предупреждений Google Search Console и Microsoft Defender **не установлена**. Нельзя называть их ложным срабатыванием или подтверждённым заражением без новых доказательств.
+- На целевом ПК Defender обнаружил в Portable ZIP v1.0.6 угрозу **Trojan:Script/Wacatac.H!ml** и поместил архив в карантин. Отдельная пользовательская проверка папки установленного приложения не зафиксировала обнаружение. Это разные проверки, и отрицательный результат папки не оправдывает ZIP.
+- Google Search Console сообщил о Portable ZIP v1.0.5 и странице, ссылавшейся на него. Позднее проверка URL показала, что страница находится в индексе Google. Индексация URL не означает, что предупреждение «Проблемы безопасности» снято.
+- Итог отправки запроса на повторную проверку Google в имеющейся передаче не подтверждён. Проверить актуальный статус непосредственно в Search Console.
+- Дефект центрального каталога v1.0.6 подтверждён: стандартные ZIP-разборщики не читают записи, а диагностическая интерпретация с фиксированной частью 44 байта согласуется с локальными заголовками; стандартный формат требует 46 байт. Все CRC32 локальных данных совпали. Причина и инструмент упаковки пока не установлены.
+
+### Лаборатория Hyper-V
+
+Хост: Windows 11 Pro 26H2, сборка 26300.10075, Intel Core i5-9400F, RAM 16 ГБ. Hyper-V и аппаратная виртуализация включены. Установка выполняется с HDD, поэтому медленная работа диска ожидаема.
+
+Создана VM VM-Test-Windows11:
+- Поколение 2; 6 ГБ RAM; 2 виртуальных процессора.
+- Сеть Default Switch.
+- Динамически расширяемый VHDX, максимальный размер 80 ГБ:
+  (host-local path omitted)
+- ISO:
+  (host-local filename/path omitted)
+- SHA-256, вычисленный PowerShell на хосте и сверенный с опубликованным значением для этого ISO:
+  3DD71E8F84BFDC0054E1C4383DB2EAC921D21952AC03B2231CB6E9610A2F7423
+
+Первоначальная загрузка VM завершилась UEFI Boot Summary с ошибкой загрузки SCSI DVD. После временного отключения Secure Boot внутри VM установщик Windows запустился. Это наблюдаемая последовательность, но сама по себе она не доказывает окончательную причину сбоя. Secure Boot сейчас оставлен отключённым; не включать его и не менять шаблоны наугад. **Состояние виртуального TPM 2.0 в беседе не было надёжно подтверждено**: не утверждать, что он включён, пока это не проверено в параметрах VM. Виртуальный TPM Hyper-V не равен физическому TPM-чипу хоста.
+
+В гостевой Windows установлена редакция Windows 11 Pro, выбраны регион Россия и русская клавиатура. Имя гостевого компьютера подтверждено: VM-LAB-WIN11. Имя локальной учётной записи Windows не подтверждено и не должно подменяться именем компьютера.
+
+В гостя не передавались физические диски хоста и общие папки. Default Switch предоставляет сетевой доступ через хост. Это снижает прямое смешение сред, но не является абсолютной гарантией изоляции. Не включать общий доступ к папкам/буферу обмена и не подключать личный диск E: без отдельной необходимости.
+
+
+### Последние лабораторные результаты (27.11.2026)
+
+- Гостевая Windows: Windows 11 Pro 26H2, сборка 10.0.26300.9974; имя компьютера VM-LAB-WIN11. VoiceMeeter не устанавливался.
+- Defender: служба, антивирус, real-time, Behavior Monitor и IOAV включены; Security Intelligence 1.463.492.0 (обновлено 27.11.2026 07:20:29).
+- Оба архива и обе извлечённые папки прошли явные выборочные сканирования Defender без обнаружений; команды MpCmdRun завершились ExitCode=0.
+- v1.0.5 штатно открывается .NET ZipFile/tar и распаковывается Expand-Archive. v1.0.6 не читается стандартными ZIP-разборщиками; ручной разбор 8 локальных записей показал совпадение всех CRC32, и файлы были извлечены без исполнения.
+- Семь runtime/source-файлов каждого архива совпали побайтно с соответствующим исходным тегом. В v1.0.6 QUICK_START.txt корректно читается при явном UTF-8; прежнее искажение было ошибкой декодирования PowerShell 5.1.
+- В VM без сети запущен только VBS v1.0.6. Журнал подтвердил отсутствие VoicemeeterRemote64.dll. Старт завершился до компиляции C#, API Login и основного цикла; это проверка отказа, не полный рабочий тест.
+- После этой проверки пользователь самостоятельно восстановил сетевое подключение VM. Текущее состояние питания VM в этой записи не фиксируется.
+
+### Следующие задачи лаборатории
+
+1. Установить происхождение дефектной упаковки v1.0.6: найти исходную команду/инструмент или воспроизводимый процесс создания ZIP.
+2. Проверить SmartScreen/репутацию запуска отдельно от сканирования Defender, не восстанавливая карантинный архив и не снимая защиту.
+3. При необходимости провести отдельный контролируемый тест рабочего режима с установленным VoiceMeeter только после анализа и подготовки нового контрольного снимка; этот этап не был выполнен.
+4. Сохранить паузу публичной раздачи Portable ZIP до разрешения предупреждений и устранения/объяснения дефекта упаковки.
+
+### Как вести дальнейшую работу
+
+- Общаться по-русски, давать **одно конкретное действие за раз** и ориентироваться на фактические названия элементов на экране. Не придумывать кнопки, не повторять уже пройденные шаги и не менять настройки без объяснения причины.
+- Не устанавливать в гостевую Windows драйверы материнской платы, физического CPU/GPU, Realtek и прочих устройств хоста. Это виртуальное оборудование Hyper-V; использовать штатные драйверы Windows и обновления, не ставить сборники драйверов и оптимизаторы.
+- Разделять подтверждённые факты, результаты CI, пользовательские наблюдения и гипотезы. Не выдавать пользовательский тест за тест, выполненный помощником.
+- После завершения расследования обновить этот файл, CHANGELOG и, при необходимости, отдельные публичные заметки на двух языках. Не менять исходный код, версии, теги или релизы в рамках чисто документальной передачи.
+
+### Безопасная проверка восстановления после очистки чатов
+
+Не удалять старые чаты до проверки восстановления. Сначала дождаться слияния документационного PR, затем открыть новый чат и попросить прочитать [PROJECT_CONTEXT.md](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/main/PROJECT_CONTEXT.md), [REPOSITORY_LINEAGE.md](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/main/REPOSITORY_LINEAGE.md), [ARCHITECTURE.md](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/main/ARCHITECTURE.md), [CHANGELOG.md](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/main/CHANGELOG.md), [ROADMAP.md](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/main/ROADMAP.md), [SECURITY.md](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/main/SECURITY.md) и [AGENTS.md](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/blob/main/AGENTS.md). Попросить новый чат назвать текущий этап, подтверждённые факты и единственный следующий шаг. Удалять старые переписки только после успешной проверки и, желательно, после сохранения собственного экспорта/резервной копии истории.
+
 
 ## 1. Repository relationship and lineage
 
@@ -236,3 +304,181 @@ This repository is the canonical documentation and source location. Keep the bil
 - Do not claim a runtime test was executed by the assistant. Attribute local test results to the maintainer.
 - Keep documentation consistent in English and Russian where both versions exist.
 - Do not create or move public tags, or publish releases, unless the maintainer explicitly authorizes the release action.
+
+
+## 11. Security and distribution investigation (2026-11-25 to 2026-11-27)
+
+This section separates documented observations from unresolved explanations. It is not a security verdict.
+
+### Timeline and established observations
+
+- **2026-11-24:** v1.0.6 source integration and maintenance release were published. Static CI passed and the maintainer reported target-PC runtime validation. The Portable ZIP was initially published as a release artifact.
+- **2026-11-25:** The maintainer reported a Google Search Console Security Issues warning involving the v1.0.5 Portable ZIP and a page that linked to it. The maintainer also reported a Microsoft Defender detection on the downloaded v1.0.6 Portable ZIP: Trojan:Script/Wacatac.H!ml; Defender quarantined the archive.
+- A separate custom scan of the installed application folder completed with no recorded detection. This is not equivalent to scanning the original ZIP and does not establish that the archive is safe.
+- The public ZIP download path and website download links were withdrawn. The website and both READMEs now display a bilingual, evidence-limited warning. Ready-to-run distribution remains paused.
+- During a later Search Console URL inspection, the maintainer saw that the project page was indexed by Google. URL indexing is not the same as a clean Security Issues report, a successful review request or the removal of a security warning.
+- The maintainer opened the Search Console Security Issues area and attempted to request a review. One form attempt was blocked by the required acknowledgement field. The final submission status and Google's final decision are not established by the repository evidence available at this handover date; check the live Search Console property before reporting a result.
+
+### Evidence boundaries
+
+| Question | Current evidence | What remains unproven |
+|---|---|---|
+| Did Google flag the v1.0.5 Portable ZIP / linking page? | Reported in Search Console and documented on the site and in repository notices. | The exact underlying Google classifier reason and final review outcome. |
+| Did Defender detect v1.0.6 Portable ZIP? | Yes; Trojan:Script/Wacatac.H!ml was reported and the downloaded archive was quarantined on the maintainer's Windows 11 PC. | Whether this is a true positive, false positive or packaging/heuristic interaction. |
+| Did a separate folder scan detect the same threat? | The maintainer reported no detection event in a separate custom scan of the installed application folder. | This does not clear the ZIP, the extracted contents, every file or every execution path. |
+| Has the same archive been tested in a clean guest? | Yes. Both exact archives and extracted folders were scanned in the clean Windows 11 guest with Defender protections enabled; no detections were reported there. | This does not negate the host Wacatac detection or prove package safety; full working-mode runtime testing remains open. |
+| Is there a confirmed ZIP layout defect? | Yes. The v1.0.6 central-directory records have a reproducible non-standard 44-byte fixed layout instead of the standard 46-byte structure; local records pass CRC32. | The exact packaging tool/process that produced the defect remains unknown. |
+| Is the source proven safe? | Static CI and prior source review/target-PC validation exist. | CI is not malware analysis and does not certify packaged archives or prove absence of malicious behavior. |
+
+### Required handling
+
+- Do not run historical Portable ZIPs on the host.
+- Do not disable Defender, bypass a warning or restore a quarantined archive.
+- Keep the public ZIP distribution pause and bilingual warning until the maintainer makes a new, evidence-based decision.
+- Record exact artifact provenance, version, filename, byte size and SHA-256 before comparing results.
+- Preserve the distinction between archive scan, extracted-folder scan, individual-file scan, static source review and runtime execution.
+- If Defender detects an item, record the threat name, affected path, action, time and Security Intelligence version. Do not restore it merely to continue.
+- Do not infer that a page being indexed means Google has cleared the security issue.
+
+## 12. Hyper-V investigation lab — host and guest record (created 2026-11-26/27)
+
+### Host
+
+- Windows 11 Pro 26H2, OS build 26300.10075.
+- Intel Core i5-9400F; 16 GB RAM.
+- Hyper-V was enabled through Windows Features; CPU virtualization was already enabled.
+- The user reports that the E: storage device is an HDD, so guest installation and updates may be slow.
+
+### Virtual machine configuration
+
+| Setting | Recorded value |
+|---|---|
+| Hyper-V VM name | VM-Test-Windows11 |
+| Generation | 2 |
+| Startup memory | 6144 MB; dynamic memory was not selected in the wizard |
+| Virtual processors | 2 |
+| Virtual switch | Default Switch |
+| Virtual disk | Dynamically expanding VHDX, maximum 80 GB |
+| Virtual disk location | Host-local path intentionally omitted from this public handover. |
+| Installation media | Windows 11 Client x64, Russian, build 26300.9457; local filename/path omitted. |
+| ISO SHA-256 | 3DD71E8F84BFDC0054E1C4383DB2EAC921D21952AC03B2231CB6E9610A2F7423 |
+
+The maintainer computed the ISO SHA-256 with PowerShell and reported that it matched the Microsoft-published hash checked during download. The ISO is an installation medium; Windows itself is installed inside the VHDX. The dynamically expanding 80 GB value is a maximum virtual size, not 80 GB preallocated on E:.
+
+### Boot and security settings
+
+The initial Generation 2 boot attempt displayed a UEFI boot summary in which the SCSI DVD boot loader failed; the empty virtual disk and unavailable network boot image were also listed. After Secure Boot was temporarily disabled in this VM's settings, Windows Setup proceeded to the language-selection screen. This establishes the observed sequence, not a fully isolated root-cause diagnosis.
+
+Current handover facts:
+- Secure Boot was left **disabled inside this VM** as the workaround that allowed Setup to proceed. Do not imply that this is the preferred final hardening state.
+- The Secure Boot template had been set to **Microsoft Windows** before the failed boot.
+- **Virtual TPM 2.0 status was not positively verified in the conversation.** Do not state that it is enabled. If Windows 11 requirements or a later test depends on it, inspect the separate TPM checkbox in VM Security settings and record its actual state. A Hyper-V virtual TPM is a guest virtual device and is not the same thing as a physical TPM chip in the host.
+- The VM uses Default Switch, so the guest has network connectivity through the host's connection. This is not an independent physical network connection.
+- No host physical disk was passed through and no host shared folder was intentionally configured. Do not describe the VM as an absolute security boundary.
+
+### Guest installation progress at last handover
+
+- Windows 11 Pro was selected in Windows Setup.
+- The guest region was set to Russia and the keyboard to Russian.
+- The guest computer name is confirmed as VM-LAB-WIN11. The local Windows account name is not confirmed in this record.
+- OOBE and Windows Update were completed before the archive tests documented below.
+- No third-party hardware-driver bundles, optimization utilities or additional antivirus products have been installed as part of the recorded lab preparation.
+
+### Minimal lab policy
+
+Use Windows Update, Defender platform/security-intelligence updates and inbox Hyper-V virtual-device drivers. Do not install host motherboard, physical CPU, GPU, Realtek or other OEM drivers into this guest. Do not add unnecessary developer tools or applications. Keep Defender enabled. Do not enable host folder sharing or attach personal physical disks for convenience.
+
+## 13. Remaining actions for the security investigation
+
+The clean-guest preparation, Defender scans of both exact historical ZIPs and extracted folders, archive parsing/comparison, seven-file byte-for-byte tag comparisons, manual source review and limited missing-DLL fail-fast test are complete.
+
+The following questions remain open:
+
+1. Test Microsoft SmartScreen/launch reputation separately; the absence of an Edge download warning during file download was not a launch-reputation test.
+2. Identify the exact ZIP writer/tool or reproduce the packaging process that created the v1.0.6 central-directory defect.
+3. If a controlled runtime test is later approved, install VoiceMeeter in a fresh checkpointed guest and observe the working mode with Process Monitor/ETW. This has not been performed.
+4. Verify the Authenticode publisher/signature of the VoiceMeeter Remote API DLL in a controlled working installation.
+5. Clarify the host Wacatac detection rationale and the Google Search Console warning/review outcome.
+
+Keep public Portable ZIP distribution paused. Do not restore quarantined copies, disable Defender or infer a false positive from the clean-guest results.
+
+## 14. Recovering project continuity after chat cleanup
+
+This handover was compiled from the canonical repository documents and PR history, available Library files, and the current conversation. It is not a complete archive or transcript of every previous chat; the Files search available for this task surfaced Library files, not arbitrary full chat transcripts. Treat unrecorded historical details as unknown until they are recovered from an export or another primary source.
+
+The repository, not the chat list, should be the durable record. Before deleting old chats:
+
+1. Merge the documentation update and verify that PROJECT_CONTEXT.md is readable on GitHub.
+2. Start a new chat and ask it to read this file first, then REPOSITORY_LINEAGE.md, ARCHITECTURE.md, CHANGELOG.md, ROADMAP.md, SECURITY.md and AGENTS.md.
+3. Ask the new chat to report the canonical repository/release, unresolved security questions, exact Hyper-V lab state and the single next action. Correct any discrepancy while the old chats are still available.
+4. Keep a local/exported copy of important conversations or the handover if you want an additional fallback.
+5. Only then decide whether to delete old conversations.
+
+A new chat may need the repository URL or a copy of this document if it does not have repository access. Do not assume that deleting chats automatically gives a new chat access to every repository or file.
+
+
+## 15. Additional operational log reviewed (2026-11-25/26)
+
+A saved maintainer-provided v1.0.6 log was inspected during this handover update. This is a log review, not an assistant-executed runtime test.
+
+- **2026-11-25 16:52:59:** The recorded graceful stop completed its cleanup path: the API accepted MacroButton ON, Logout succeeded, display notifications and named events were closed, and the single-instance mutex was released. This is a clean-stop sequence in the available log.
+- **2026-11-26 01:14:28:** A v1.0.6 start was recorded. The watcher found the 64-bit Remote API DLL, prepared graceful stop, observed DisplayState=On and successfully logged in; the initial status reported API available and VoiceMeeter running.
+- **2026-11-26 12:32:29:** A second v1.0.6 start was recorded. The first status snapshot followed immediately at 12:32:30.743. It reported API available, VoiceMeeter running and DisplayState=1 (On).
+- Subsequent snapshots were recorded at approximately five-minute intervals through 14:47:41.486. The measured intervals in this log ranged from about 300.324 to 300.784 seconds, consistent with the v1.0.6 300-second snapshot cadence.
+- Across the available snapshots, DisplayState remained 1 (On), ShutdownSentThisIdle remained False and ShutdownCommandsSinceLastEngineStop remained 0. Therefore this log does **not** contain an automatic-shutdown test; the display-On safety gate correctly kept shutdown ineligible.
+- No ERROR, WARN, WARNING or FATAL entries were present in this saved log.
+
+The log records two starts but does not establish why the earlier watcher session ended or what prompted the later start. A maintainer-reported manual restart is a possible explanation, but the log alone cannot prove it. This record must not be used to claim that the display-Off shutdown path was tested on 2026-11-26.
+
+
+
+## 16. Security investigation update — 2026-11-27
+
+This section supersedes the earlier clean-guest pending statements in sections 11-13. The bilingual historical ZIP audit reports now contain the full dated addendum.
+
+- The updated Hyper-V guest is Windows 11 Pro 26H2 build 10.0.26300.9974. Defender service, antivirus, real-time protection, behavior monitoring and IOAV were enabled; Security Intelligence was 1.463.492.0.
+- Both exact historical ZIPs and both extracted folders were explicitly scanned. MpCmdRun completed with exit code 0 and reported no threats found in the guest. This does not negate the host Wacatac detection or clear either package for distribution.
+- v1.0.5 was read and extracted by standard ZIP tools. v1.0.6 remains malformed: standard readers fail to enumerate/extract its central directory; all eight manually parsed local records passed CRC32 and were extracted without running their contents.
+- Seven runtime/source files in each archive match their corresponding release tag byte-for-byte. Between v1.0.5 and v1.0.6, only the main PS1 and PSD1 files differ; five implementation files are identical. The PSD1 values are unchanged; the PS1 differences are the v1.0.6 maintenance changes described in the audit addendum.
+- The v1.0.6 QUICK_START.txt displays correctly when explicitly read as UTF-8. Earlier garbling came from PowerShell 5.1 default decoding.
+- A limited VBS-driven v1.0.6 test in the guest, with guest networking disconnected and no VoiceMeeter installed, produced the logged missing VoicemeeterRemote64.dll failure. Control flow stops before C# compilation, VoiceMeeter API Login, the main loop and Command.Shutdown. This is not a full working-mode test.
+- Manual review of all seven source files found no direct networking/download, Defender modification, credential/browser/clipboard collection, process injection, registry/service/task/Run-key persistence or similar mechanisms. The review did identify two noteworthy trust/heuristic features: hidden PowerShell launched with -ExecutionPolicy Bypass, and a Remote API DLL selected from registry/standard paths without Authenticode verification. Neither proves malware or explains Wacatac.
+- The current main workflow tests/parses source and compiles C#; it does not package ZIPs. No packaging recipe was found in the inspected current main tree; the historical gh-pages ZIP commits included a commit that also changed index.html (theme color, dark-theme CSS and download links), followed by a ZIP-only replacement. The source of the 44-byte central-directory defect remains unknown.
+- Remaining unresolved: host Defender detection rationale, Google Search Console classifier/review outcome, v1.0.6 packaging tool/root cause, SmartScreen reputation, and full runtime behavior with VoiceMeeter installed. Keep public ZIP distribution paused.
+
+## 17. Repository and hosted-runner scan review — 2026-11-29
+
+### Merged site and documentation changes
+
+- PR #39 clarified on the homepage that the project-built, ready-to-run Portable ZIP distribution is paused, while GitHub-generated branch/tag source archives are a separate category and are not approved Portable packages. The navigation label changed from Quick start to Distribution status while retaining the existing anchor.
+- PR #40 corrected the Russian README's v1.0.6 target-PC test date to 2026-11-24 and clarified that API command acceptance is not visual MacroButtons readback.
+- PR #41 grouped user/contributor documentation separately from maintainer and historical records in both READMEs and added the Russian shutdown guide link.
+- PR #42 updated the homepage sitemap lastmod date to 2026-11-29.
+- PR #43 clarified that the 26 November hosted-runner Defender attempt did not capture scan completion and kept it explicitly inconclusive in both audit reports.
+- PR #45 added the confirmed 29 November run #15 result and protection limitations to both audit reports and updated the homepage captions; Pages deployment run #37 completed successfully.
+- PR #46 updated this handover and the Unreleased changelog with run #15, the Codex finding status and the evidence boundaries.
+- No runtime source, tags, releases or Portable ZIP artifacts were changed by these documentation/site PRs.
+
+### PR #22 — historical ZIP security workflow review
+
+PR #22 remained open and unmerged at the time of this review. Its workflow has since been revised and the original Codex findings have been answered/resolved. The actual run logs refine their status:
+
+- **History-fetch concern (P1): not reproduced in the recorded run.** The 2026-11-26 run #45856043583 logged checkout depth 1, then successfully ran `git fetch --no-tags origin gh-pages`. The historical source commit was available, and both ZIP Git blobs were recovered. Do not describe the workflow as having failed to retrieve history in that run. The review suggestion to force `fetch-depth: 0` is not established as necessary by this evidence.
+- **Defender completion concern (P2): fixed and tested for the updated workflow.** The 26 November run #12 still has an evidence gap: `Start-MpScan` returned at 16:09:32.5120754Z and `Get-MpThreatDetection` was queried at 16:09:32.5444993Z, about 32 ms later, without a captured completion/cancellation event. The updated workflow correlates event 1000 with event 1001 or 1002 by Scan ID before reading detection history. Run #15 (46238784871) recorded matching start/completion events and queried detection history only afterward. The earlier run remains inconclusive; the new run validates the revised sequence.
+- Microsoft documents Windows Defender Operational event 1000 as scan started, 1001 as scan finished, and 1002 as scan stopped before completion. The updated workflow now correlates these events by Scan ID, reads detection history only after event 1001, and treats cancellation, missing events, timeout or unavailable history as inconclusive.
+- The 26 November hosted-runner run #12 also showed real-time protection, behavior monitoring and IOAV disabled. Its immediate empty detection-history query, performed about 32 ms after `Start-MpScan` without a captured completion/cancellation event, is not a confirmed completed scan. Do not conflate it with the separately confirmed 29 November run #15 below.
+
+
+### Updated workflow run #15 — 29 November 2026
+
+- The revised workflow completed successfully on Windows Server 2025 Datacenter: [Actions run #46238784871](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/46238784871).
+- Defender Operational event 1000 and event 1001 shared Scan ID `{F1DA52F5-EFD0-47B2-843A-BD145AB04E4D}`. The script queried `Get-MpThreatDetection` only after event 1001 and found no matching entries for the scanned working directory. The workflow recorded `DEFENDER_SCAN_STATUS=COMPLETED`.
+- The runner reported Defender service/antivirus enabled, but real-time protection, behavior monitoring and IOAV disabled. Security Intelligence was 1.463.522.0 (updated 2026-11-29 01:30:57). This is a bounded completed custom scan on that hosted runner, not an equivalent fully protected Windows 11 test or safety certificate.
+- The same run passed ZIP validation: v1.0.5 standard central-directory checks passed; v1.0.6 retained the confirmed standard-layout defect, with all eight local CRC32 checks passing and the diagnostic 44-byte interpretation matching all entries.
+- The PR-head Windows PowerShell 5.1/project-contract workflow and PSScriptAnalyzer also passed (run #46238788000). Both Codex review threads were answered; P1 was closed as not reproduced and P2 was closed after the corrected event-correlation logic passed the hosted run.
+
+### Evidence that remains separate
+
+The maintainer's later clean Windows 11 guest tests are a separate evidence set. Both exact ZIPs and extracted folders received explicit MpCmdRun scans with ExitCode=0 and no threats reported; the guest had Defender real-time protection, behavior monitoring and IOAV enabled with Security Intelligence 1.463.492.0. These remain bounded negative results for that guest only. They do not explain the host Wacatac detection, certify the packages, or justify resuming distribution.
+
+PR #22's current head (`36e33539e116dcf42a75fc8e5ebf426d9786dedf`) passed both the historical-package workflow run #15 and PR-head CI run #46238788000. The latest Codex review completed on that exact commit and reported no major issues; both earlier review findings are resolved. The PR remains open for maintainer merge. It adds only the historical inspection workflow and does not make either ZIP Defender-clean, certify the packages, explain the host Wacatac detection or resolve the Google Search Console warning. Keep historical Portable ZIP distribution paused. No conclusion of malware or false positive is made.

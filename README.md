@@ -6,7 +6,9 @@
 
 A Windows PowerShell utility that monitors user idle time and display power state, then requests VoiceMeeter shutdown only when the configured idle threshold has elapsed and the display is fully Off.
 
-> **Release and distribution status (2026-11-26):** v1.0.6 is merged into `main`; static CI and maintainer-reported target-PC runtime validation passed on 2026-11-24. The immutable `v1.0.6` tag and stable GitHub Release remain published as release records: [view release](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/releases/tag/v1.0.6). See [Release notes v1.0.6](RELEASE_NOTES_v1.0.6.md) for the original release evidence.
+Looking for a way to automatically shut down VoiceMeeter after Windows inactivity? Read the [idle-aware VoiceMeeter shutdown guide](https://anallegory.github.io/VoiceMeeter-IdleWatcher/voice-meeter-idle-shutdown-guide-en/) for the safety conditions, requirements and current distribution status.
+
+> **Release and distribution status (2026-11-27):** v1.0.6 is merged into `main`; static CI and maintainer-reported target-PC runtime validation passed on 2026-11-24. The immutable `v1.0.6` tag and stable GitHub Release remain published as release records: [view release](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/releases/tag/v1.0.6). See [Release notes v1.0.6](RELEASE_NOTES_v1.0.6.md) for the original release evidence.
 >
 > Ready-to-run ZIP distribution and direct project download links have been temporarily suspended while the reported security detections are investigated. Google Search Console reported the v1.0.5 Portable ZIP and a page that linked to it; Microsoft Defender detected the v1.0.6 Portable ZIP on the maintainer's Windows 11 PC as `Trojan:Script/Wacatac.H!ml` and quarantined it. These detections do not establish whether either package is malicious or a false positive; the cause remains unresolved. Do not run previously downloaded Portable ZIPs, disable antivirus protection or restore quarantined copies. The source repository remains available for inspection. GitHub may continue to generate automatic source-code archives for branches and tags; those snapshots are not project-built Portable packages and are not an approved ready-to-run distribution during this pause.
 
@@ -125,20 +127,28 @@ The maintainer-reported v1.0.6 target-PC test on 2026-11-24 confirmed the immedi
 
 ## Documentation
 
+### Project and user documentation
+
+- [How to automatically shut down VoiceMeeter after inactivity](https://anallegory.github.io/VoiceMeeter-IdleWatcher/voice-meeter-idle-shutdown-guide-en/)
 - [Repository history and modular integration](REPOSITORY_LINEAGE.md)
 - [Contributing guidelines](CONTRIBUTING.md) ([Russian version](CONTRIBUTING.ru.md))
 - [Security policy](SECURITY.md)
 - [Project roadmap and deliberate scope](ROADMAP.md)
 - [Architecture and control flow](ARCHITECTURE.md)
 - [Change history](CHANGELOG.md)
-- [Maintainer handover and runtime evidence](PROJECT_CONTEXT.md)
-- [Historical technical review brief](GROK_REVIEW_BRIEF.md)
-- [Review and maintenance rules](AGENTS.md)
 - [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md)
 - [Release notes v1.0.6](RELEASE_NOTES_v1.0.6.md)
 - [Historical release notes v1.0.5](RELEASE_NOTES_v1.0.5.md)
 - [Release notes v1.0.0](RELEASE_NOTES_v1.0.0.md)
 - [MIT License](LICENSE)
 - [Russian README](README.ru.md)
+
+### Maintainer and historical records
+
+The following files describe internal maintenance context and review history; they are not installation instructions.
+
+- [Maintainer handover and runtime evidence](PROJECT_CONTEXT.md)
+- [Review and maintenance rules](AGENTS.md)
+- [Historical technical review brief](GROK_REVIEW_BRIEF.md)
 
 The implementation and current workflow are authoritative for actual behavior. Documentation must be updated whenever source behavior changes.

@@ -6,7 +6,17 @@ The v1.0.0 release was published on 2026-11-19, v1.0.5 on 2026-11-22 and v1.0.6 
 
 ## [Unreleased]
 
-No changes yet.
+### Documentation
+
+- Refresh PROJECT_CONTEXT.md as a durable recovery handover, with a Russian quick-resume section, the current Google Search Console / Microsoft Defender evidence boundaries, the Hyper-V lab configuration and explicit pending test steps.
+- Record the current chat-reset procedure and the rule to preserve unknowns as unknowns. Documentation only; no runtime source, dependencies, CI, tags, releases or distribution artifacts are changed.
+- Extend the historical Portable ZIP security review with clean Windows 11 guest scans, byte-for-byte source comparisons, a limited missing-DLL startup-failure test and a manual review of all seven runtime/source files. No runtime code, tags, releases or ZIP distribution status are changed.
+- Clarify the GitHub Pages distribution notice by distinguishing project-built Portable ZIP downloads from GitHub-generated source archives.
+- Correct the Russian README's v1.0.6 target-PC test date and evidence boundary; group user/contributor documentation separately from maintainer reference records in both READMEs.
+- Refresh the homepage sitemap timestamp following the 2026-11-29 site update. Documentation and metadata only; no runtime code, dependencies, tags, releases or distribution artifacts are changed.
+- Clarify in both historical ZIP audit reports that the 2026-11-26 hosted-runner Defender command returned and its detection history was queried about 32 ms later without a captured completion/cancellation signal; distinguish this from the separate completed guest scans. Record the PR #22 review evidence and revised finding status in PROJECT_CONTEXT.md.
+- Add the 29 November hosted-runner run #15 result to both historical ZIP audit reports and PROJECT_CONTEXT.md: event 1000/1001 correlated by Scan ID, detection history queried after confirmed completion, and no matching detections on a runner with real-time/behavior/IOAV protections disabled. Preserve the distinction from the inconclusive 26 November run and the separate protected Windows 11 guest scans. Refresh the handover's English status summary and Russian quick-resume with the result and protection limitations.
+- Keep the historical workflow source link in both published audit reports valid after PR #22 branch cleanup by pinning it to the reviewed commit; align the handover's PR #22 readiness statement with the completed scan, CI and Codex review. Documentation only; no workflow or runtime changes.
 
 ## [1.0.6] - 2026-11-24
 
