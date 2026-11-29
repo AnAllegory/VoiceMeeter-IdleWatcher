@@ -279,7 +279,7 @@ jobs:
           Write-Host '=== Microsoft Defender custom scan of extracted package files ==='
           $defenderScanStatus = 'INCONCLUSIVE'
           $defenderLogName = 'Microsoft-Windows-Windows Defender/Operational'
-          $defenderScanRoot = [IO.Path]::GetFullPath($root).TrimEnd([char[]]@('\\', '/'))
+          $defenderScanRoot = [IO.Path]::GetFullPath($root).TrimEnd([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar))
 
           function Get-DefenderScanEventField {
             param(
@@ -287,8 +287,141 @@ jobs:
               [Parameter(Mandatory)][string]$FieldName
             )
 
-            $pattern = '(?im)^\\s*' + [regex]::Escape($FieldName) + '\\s*:\\s*(?<Value>.+?)\\s*
+            $prefix = $FieldName + ':'
+            $eventLines = $Message.Split([char[]]@([char]13, [char]10), [System.StringSplitOptions]::RemoveEmptyEntries)
+            foreach ($eventLine in $eventLines) {
+              $trimmedLine = $eventLine.Trim()
+              if ($trimmedLine.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+                return $trimmedLine.Substring($prefix.Length).Trim()
+              }
+            }
+            return $null
+          }
 
+          if ($defenderStatusAvailable -and (Get-Command Start-MpScan -ErrorAction SilentlyContinue)) {
+            $scanRequestTime = Get-Date
+            $scanStartEvent = $null
+            $scanCompletionEvent = $null
+            $scanId = $null
+
+            try {
+              Start-MpScan -ScanType CustomScan -ScanPath $root -ErrorAction Stop
+              Write-Host 'Start-MpScan returned without an execution error; scan completion is not inferred from this return.'
+            }
+            catch {
+              $defenderScanStatus = 'INCONCLUSIVE_START_FAILED'
+              Write-Warning ('Defender custom scan command failed: {0}' -f $_.Exception.Message)
+            }
+
+            if ($defenderScanStatus -ne 'INCONCLUSIVE_START_FAILED') {
+              # Event 1000 = scan started, 1001 = scan completed, 1002 = scan cancelled.
+              # Correlate the start and terminal events by Scan ID and requested scan path.
+              # Microsoft reference: https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus
+              $scanStartDeadline = (Get-Date).AddMinutes(2)
+              while (($null -eq $scanStartEvent) -and ((Get-Date) -lt $scanStartDeadline)) {
+                $startEvents = @(Get-WinEvent -FilterHashtable @{
+                  LogName = $defenderLogName
+                  Id = 1000
+                  StartTime = $scanRequestTime.AddSeconds(-5)
+                } -MaxEvents 50 -ErrorAction SilentlyContinue)
+
+                foreach ($event in $startEvents) {
+                  $candidateScanId = Get-DefenderScanEventField -Message ([string]$event.Message) -FieldName 'Scan ID'
+                  if ($candidateScanId -and ([string]$event.Message).IndexOf($defenderScanRoot, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                    $scanStartEvent = $event
+                    $scanId = $candidateScanId
+                    break
+                  }
+                }
+
+                if ($null -eq $scanStartEvent) {
+                  Start-Sleep -Seconds 2
+                }
+              }
+
+              if ($null -eq $scanStartEvent) {
+                $defenderScanStatus = 'INCONCLUSIVE_START_EVENT_NOT_FOUND'
+                Write-Warning 'Defender event 1000 for the requested scan path was not found within two minutes; no clean-scan result will be reported.'
+              }
+              else {
+                Write-Host ('Defender scan started | Scan ID: {0} | Time: {1:o}' -f $scanId, $scanStartEvent.TimeCreated)
+                $scanCompletionDeadline = (Get-Date).AddMinutes(10)
+
+                while (($null -eq $scanCompletionEvent) -and ((Get-Date) -lt $scanCompletionDeadline)) {
+                  $terminalEvents = @(Get-WinEvent -FilterHashtable @{
+                    LogName = $defenderLogName
+                    Id = 1001, 1002
+                    StartTime = $scanStartEvent.TimeCreated.AddSeconds(-1)
+                  } -MaxEvents 100 -ErrorAction SilentlyContinue)
+
+                  foreach ($event in $terminalEvents) {
+                    if ($event.TimeCreated -lt $scanStartEvent.TimeCreated) {
+                      continue
+                    }
+
+                    $candidateScanId = Get-DefenderScanEventField -Message ([string]$event.Message) -FieldName 'Scan ID'
+                    if ($candidateScanId -and ($candidateScanId -eq $scanId)) {
+                      $scanCompletionEvent = $event
+                      break
+                    }
+                  }
+
+                  if ($null -eq $scanCompletionEvent) {
+                    Start-Sleep -Seconds 2
+                  }
+                }
+
+                if ($null -eq $scanCompletionEvent) {
+                  $defenderScanStatus = 'INCONCLUSIVE_COMPLETION_TIMEOUT'
+                  Write-Warning 'No matching Defender event 1001 or 1002 was recorded within ten minutes; the scan result is inconclusive.'
+                }
+                elseif ($scanCompletionEvent.Id -eq 1002) {
+                  $defenderScanStatus = 'CANCELLED'
+                  Write-Warning ('Defender scan was stopped before completion | Scan ID: {0} | Time: {1:o}' -f $scanId, $scanCompletionEvent.TimeCreated)
+                }
+                elseif ($scanCompletionEvent.Id -eq 1001) {
+                  $defenderScanStatus = 'COMPLETED'
+                  Write-Host ('Defender scan completion confirmed | Scan ID: {0} | Time: {1:o}' -f $scanId, $scanCompletionEvent.TimeCreated)
+                  Start-Sleep -Seconds 2
+
+                  try {
+                    $allDetections = @(Get-MpThreatDetection -ErrorAction Stop)
+                    $matchingDetections = @(
+                      foreach ($detection in $allDetections) {
+                        $resourceMatches = $false
+                        foreach ($resource in @($detection.Resources)) {
+                          if ($null -ne $resource -and ([string]$resource).IndexOf($defenderScanRoot, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                            $resourceMatches = $true
+                            break
+                          }
+                        }
+                        if ($resourceMatches) {
+                          $detection
+                        }
+                      }
+                    )
+
+                    if ($matchingDetections.Count -eq 0) {
+                      Write-Host 'No matching entries for the scanned directory were returned by Get-MpThreatDetection after confirmed completion.'
+                    }
+                    else {
+                      $matchingDetections | Select-Object ThreatID, DetectionID, InitialDetectionTime, LastThreatStatusChangeTime, ActionSuccess, Resources | Format-List | Out-String -Width 240 | Write-Host
+                    }
+                  }
+                  catch {
+                    $defenderScanStatus = 'COMPLETED_DETECTION_HISTORY_UNAVAILABLE'
+                    Write-Warning ('The scan completed, but Defender detection history could not be read: {0}' -f $_.Exception.Message)
+                  }
+                }
+              }
+            }
+          }
+          else {
+            $defenderScanStatus = 'INCONCLUSIVE_DEFENDER_UNAVAILABLE'
+            Write-Warning 'Microsoft Defender status or Start-MpScan is unavailable on this runner; antivirus result is inconclusive.'
+          }
+
+          Write-Host ('DEFENDER_SCAN_STATUS={0}' -f $defenderScanStatus)
           Write-Host '=== IMPORTANT LIMITATION ==='
           Write-Host 'This workflow only extracts, hashes, parses and scans the packages. It does not execute any project file. A clean result on a GitHub-hosted runner is not a universal safety guarantee and does not reproduce browser SmartScreen reputation.'
 
