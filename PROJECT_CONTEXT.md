@@ -1,6 +1,6 @@
 # VoiceMeeter IdleWatcher — Project Context / Handover
 
-**Last reviewed:** 2026-11-27  
+**Last reviewed:** 2026-11-29  
 **Current repository:** AnAllegory/VoiceMeeter-IdleWatcher  
 **Default branch:** main  
 **Visibility:** Public  
@@ -10,9 +10,11 @@
 > For a new review or development session: read this document, REPOSITORY_LINEAGE.md, ARCHITECTURE.md, CHANGELOG.md, ROADMAP.md, SECURITY.md and AGENTS.md, then inspect the actual source files and the public modular workflow. The current source is authoritative if documentation and code ever disagree.
 
 
-## Краткая памятка для восстановления контекста (RU) — 2026-11-27
+## Краткая памятка для восстановления контекста (RU) — 2026-11-29
 
 Это главный файл передачи проекта следующему чату или сопровождающему. Он собран из канонических документов и истории репозитория, доступных файлов Библиотеки и текущего диалога; это **не полный экспорт всех прежних переписок**. Автоматически прочитать весь архив чатов не удалось, поэтому пробелы отмечены явно. Сначала прочитать этот раздел, затем технические разделы ниже и документы из карты документации. При расхождении между пересказом и репозиторием приоритет имеют актуальный исходный код, workflow и подтверждённые журналы.
+
+**Обновление на 29 ноября 2026 года:** PR #39 и #42 по сайту и PR #40 и #41 по документации объединены. Главная страница теперь различает подготовленные проектом Portable ZIP и автоматически создаваемые GitHub архивы исходников; русская README исправляет дату runtime-проверки v1.0.6; README разделяют пользовательские документы и внутренние материалы сопровождающего. PR #22 с историческим security-workflow на эту дату остаётся открытым и не объединённым. Его журнал и два замечания Codex повторно проверены; уточнение приведено в разделе 17 ниже.
 
 ### Проект и текущее состояние
 
@@ -443,3 +445,28 @@ This section supersedes the earlier clean-guest pending statements in sections 1
 - Manual review of all seven source files found no direct networking/download, Defender modification, credential/browser/clipboard collection, process injection, registry/service/task/Run-key persistence or similar mechanisms. The review did identify two noteworthy trust/heuristic features: hidden PowerShell launched with -ExecutionPolicy Bypass, and a Remote API DLL selected from registry/standard paths without Authenticode verification. Neither proves malware or explains Wacatac.
 - The current main workflow tests/parses source and compiles C#; it does not package ZIPs. No packaging recipe was found in the inspected current main tree; the historical gh-pages ZIP commits included a commit that also changed index.html (theme color, dark-theme CSS and download links), followed by a ZIP-only replacement. The source of the 44-byte central-directory defect remains unknown.
 - Remaining unresolved: host Defender detection rationale, Google Search Console classifier/review outcome, v1.0.6 packaging tool/root cause, SmartScreen reputation, and full runtime behavior with VoiceMeeter installed. Keep public ZIP distribution paused.
+
+## 17. Repository and hosted-runner scan review — 2026-11-29
+
+### Merged site and documentation changes
+
+- PR #39 clarified on the homepage that the project-built, ready-to-run Portable ZIP distribution is paused, while GitHub-generated branch/tag source archives are a separate category and are not approved Portable packages. The navigation label changed from Quick start to Distribution status while retaining the existing anchor.
+- PR #40 corrected the Russian README's v1.0.6 target-PC test date to 2026-11-24 and clarified that API command acceptance is not visual MacroButtons readback.
+- PR #41 grouped user/contributor documentation separately from maintainer and historical records in both READMEs and added the Russian shutdown guide link.
+- PR #42 updated the homepage sitemap lastmod date to 2026-11-29.
+- No runtime source, tags, releases or Portable ZIP artifacts were changed by these PRs.
+
+### PR #22 — historical ZIP security workflow review
+
+PR #22 remained open and unmerged at the time of this review. The Codex review raised two findings; the actual run log refines their status:
+
+- **History-fetch concern (P1): not reproduced in the recorded run.** The 2026-11-26 run #45856043583 logged checkout depth 1, then successfully ran `git fetch --no-tags origin gh-pages`. The historical source commit was available, and both ZIP Git blobs were recovered. Do not describe the workflow as having failed to retrieve history in that run. The review suggestion to force `fetch-depth: 0` is not established as necessary by this evidence.
+- **Defender completion concern (P2): confirmed as an evidence gap.** The log shows `Start-MpScan` returned without an execution error at 16:09:32.5120754Z; `Get-MpThreatDetection` was queried at 16:09:32.5444993Z, about 32 ms later. The workflow did not capture a matching Defender scan-completion or cancellation event, or otherwise verify that the custom scan had finished. This does not prove that the scan was still running; it means completion was not established by the captured evidence.
+- Microsoft documents Windows Defender Operational event 1000 as scan started, 1001 as scan finished, and 1002 as scan stopped before completion. A future workflow revision should correlate these events to the specific custom scan and treat cancellation, missing events or timeout as inconclusive before interpreting detection history.
+- The hosted-runner Defender status also showed real-time protection, behavior monitoring and IOAV disabled. Its immediate empty detection-history query is not a confirmed completed clean scan.
+
+### Evidence that remains separate
+
+The maintainer's later clean Windows 11 guest tests are a separate evidence set. Both exact ZIPs and extracted folders received explicit MpCmdRun scans with ExitCode=0 and no threats reported; the guest had Defender real-time protection, behavior monitoring and IOAV enabled with Security Intelligence 1.463.492.0. These remain bounded negative results for that guest only. They do not explain the host Wacatac detection, certify the packages, or justify resuming distribution.
+
+Keep historical Portable ZIP distribution paused. Do not merge PR #22 as a confirmed Defender-clean workflow until scan completion is reliably captured. No conclusion of malware or false positive is made.
