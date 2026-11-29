@@ -270,6 +270,28 @@ The current main branch contains one workflow, powershell-check.yml. It parses P
 - The reason for the host Wacatac detection and the Google Search Console warning remains unknown. The v1.0.6 ZIP structure defect is confirmed, but its origin is not.
 
 Public distribution of the historical Portable ZIP packages should remain paused. Clean Defender results in the guest are not a basis for removing the warning or declaring the archives safe.
+
+## 12. Addendum: confirmed hosted-runner Defender scan (29 November 2026)
+
+The historical scan workflow was updated to correlate Defender Operational events by Scan ID. It now reads detection history only after event 1001 confirms completion for the same scan; event 1002, a missing event, timeout, or unavailable detection history is reported as cancelled or inconclusive.
+
+The revised workflow completed successfully on a GitHub-hosted **Windows Server 2025 Datacenter** runner in [Actions run #46238784871](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/46238784871) (run number 15).
+
+- Microsoft Defender service and antivirus were enabled.
+- Real-time protection, behavior monitoring, and IOAV were **disabled** on this hosted runner.
+- Security Intelligence version: `1.463.522.0`, updated 29 November 2026 at 01:30:57.
+- `Start-MpScan` returned without an execution error. The workflow then found Defender Operational event **1000** (scan started) and event **1001** (scan completed) with the same Scan ID: `{F1DA52F5-EFD0-47B2-843A-BD145AB04E4D}`.
+- Only after the matching completion event did it query `Get-MpThreatDetection`. No matching detection-history entries were returned for the scanned working directory. The workflow recorded `DEFENDER_SCAN_STATUS=COMPLETED`.
+- The same workflow run recovered the exact historical Git objects, passed the local-entry CRC32 checks, confirmed the standard central directory for v1.0.5, and reproduced the v1.0.6 standard-layout failure plus the matching diagnostic 44-byte interpretation.
+
+**Interpretation:** This is a confirmed completed custom-scan invocation with no matching detection-history entries on this particular hosted runner. It is not equivalent to a fully protected Windows 11 system because real-time, behavior-monitoring and IOAV protection were disabled. It does not negate the host Wacatac detection, explain the Google Search Console warning, establish the ZIP packaging root cause, or certify either archive as safe.
+
+This result is separate from the 26 November hosted-runner attempt described in section 7: that earlier run did not capture a scan-completion event and remains inconclusive. It is also separate from the maintainer's explicit MpCmdRun scans in the protected Windows 11 Hyper-V guest.
+
+The new workflow now treats missing completion/cancellation evidence as inconclusive. The history-fetch concern from the automated review was not reproduced: the revised run again fetched `gh-pages` and recovered the historical commit and ZIP blobs.
+
+No malware or false-positive verdict is made. Keep public Portable ZIP distribution paused while the host detection, Google warning, SmartScreen reputation and v1.0.6 packaging provenance remain unresolved.
+
 </main>
 <footer>VoiceMeeter IdleWatcher · <a href="https://github.com/AnAllegory/VoiceMeeter-IdleWatcher">GitHub repository</a></footer>
 </body></html>
