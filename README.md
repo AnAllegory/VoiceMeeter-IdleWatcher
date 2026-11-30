@@ -57,6 +57,10 @@ The optional indicator uses VBVMR_MacroButton_SetStatus with STATEONLY (0x000000
 
 The status snapshot distinguishes Desired, LastAccepted, WriterStatus and LastAcceptedAt. WriterStatus describes the most recent MacroButtons write result; it is not a live Remote API health indicator. LastAccepted records the last state accepted by the API, not a readback of the visible button.
 
+### Remote API reference
+
+The [Voicemeeter SDK](https://github.com/vburel2018/Voicemeeter-SDK) is a reference for API declarations, return codes and MacroButtons mode constants. See its [API header](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/VoicemeeterRemote.h) and [example0 C client](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/example0/vmr_client.c). These are reference materials, not runtime dependencies: IdleWatcher uses the Remote API DLL installed with VoiceMeeter and does not bundle SDK binaries.
+
 ### Manual VoiceMeeter Exit limitation
 
 When VoiceMeeter is closed manually, the watcher may learn that the engine/API has stopped only after the Remote API server is already unavailable (IsParametersDirty = -2). It cannot send STATEONLY OFF through a server that has disappeared, so the last accepted indicator state may remain ON. This is an accepted API lifecycle limitation. When VoiceMeeter becomes available again, the watcher asserts ON.
