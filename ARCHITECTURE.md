@@ -97,6 +97,10 @@ The status fields have distinct meanings:
 | WriterStatus | Result/status of the most recent MacroButtons write attempt; not live API health |
 | LastAcceptedAt | Time of the last successful API acceptance |
 
+### SDK reference sources
+
+For API declarations, documented return codes and MacroButtons mode constants, consult the [Voicemeeter SDK repository](https://github.com/vburel2018/Voicemeeter-SDK), particularly [VoicemeeterRemote.h](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/VoicemeeterRemote.h) and the [example0 C client](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/example0/vmr_client.c). The SDK is a reference source only: IdleWatcher loads the Remote API DLL supplied with the installed VoiceMeeter and does not bundle SDK binaries.
+
 ### Pre-shutdown display-refresh allowance
 
 The 1000ms wait is a timing allowance intended to give the MacroButtons application's own state-change polling loop time to process the new state before the VoiceMeeter engine closes. The watcher does not poll or read back the displayed button state. The allowance is not a guarantee of visual refresh.
@@ -227,6 +231,10 @@ Watcher не использует GetStatus для обратного считы
 | LastAccepted | Последнее состояние, успешно принятое Remote API |
 | WriterStatus | Результат/статус последней записи MacroButtons, а не текущая доступность API |
 | LastAcceptedAt | Время последнего успешного принятия команды API |
+
+### Справочные материалы SDK
+
+Объявления функций API, документированные коды возврата и константы режимов MacroButtons приведены в [репозитории Voicemeeter SDK](https://github.com/vburel2018/Voicemeeter-SDK), в частности в [VoicemeeterRemote.h](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/VoicemeeterRemote.h) и [полном примере клиента на C, example0](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/example0/vmr_client.c). SDK используется только как справочный источник: IdleWatcher загружает DLL Remote API, установленную вместе с VoiceMeeter, и не включает бинарные файлы SDK в свой состав.
 
 ### Пауза для обновления отображения перед выключением
 
