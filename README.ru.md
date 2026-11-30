@@ -57,6 +57,10 @@
 
 В сводке состояния отдельно показаны Desired, LastAccepted, WriterStatus и LastAcceptedAt. WriterStatus описывает результат последней попытки записи MacroButtons, а не текущую доступность Remote API. LastAccepted показывает последнее состояние, принятое API, а не результат считывания видимой кнопки.
 
+### Справочные материалы Remote API
+
+[Voicemeeter SDK](https://github.com/vburel2018/Voicemeeter-SDK) служит справочным источником по объявлениям функций API, кодам возврата и константам режимов MacroButtons. См. [заголовочный файл API](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/VoicemeeterRemote.h) и [полный пример клиента на C, example0](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/example0/vmr_client.c). Это только справочные материалы, а не зависимости приложения: IdleWatcher использует DLL Remote API, установленную вместе с VoiceMeeter, и не включает бинарные файлы SDK в свой состав.
+
 ### Ограничение при ручном закрытии VoiceMeeter
 
 При ручном закрытии VoiceMeeter watcher может обнаружить остановку движка/API только после того, как сервер Remote API уже стал недоступен (IsParametersDirty = -2). Через исчезнувший сервер отправить STATEONLY OFF невозможно, поэтому последнее принятое состояние индикатора может остаться ON. Это принятое ограничение жизненного цикла API. Когда VoiceMeeter снова станет доступен, watcher установит ON.
