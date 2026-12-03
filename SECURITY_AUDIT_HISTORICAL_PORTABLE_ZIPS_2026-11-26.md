@@ -218,3 +218,16 @@ The current main branch contains one workflow, powershell-check.yml. It parses P
 - The reason for the host Wacatac detection and the Google Search Console warning remains unknown. The v1.0.6 ZIP structure defect is confirmed, but its origin is not.
 
 Public distribution of the historical Portable ZIP packages should remain paused. Clean Defender results in the guest are not a basis for removing the warning or declaring the archives safe.
+
+## 12. Google Search Central support response (3 December 2026)
+
+The maintainer received two messages in Google Search Central Support case `8-5235000042743`:
+
+- **26 November 2026:** support acknowledged the **Harmful downloads** concern and stated that the case was being investigated.
+- **3 December 2026:** support stated: “As of Dec 3, https://anallegory.github.io/VoiceMeeter-IdleWatcher/ is no longer showing Safe Browsing warnings.”
+
+The two messages are preserved in [Google Search Central support correspondence](GOOGLE_SEARCH_CENTRAL_SUPPORT_CORRESPONDENCE_2026-11-26_2026-12-03.md).
+
+**Scope of this result:** The 3 December response confirms the reported Safe Browsing status of the website on that date. It does not say that Google analysed or cleared the historical Portable ZIP packages, identify the cause of the original warning, or confirm that restoring a download link or archive would be warning-free.
+
+Accordingly, this update records the removal of the website-level Safe Browsing warning only. It does not change the conclusions about the historical archives, does not establish that the warning was a false positive, and does not provide a basis for resuming public Portable ZIP distribution. The cause of the original Google classification remains unknown.
