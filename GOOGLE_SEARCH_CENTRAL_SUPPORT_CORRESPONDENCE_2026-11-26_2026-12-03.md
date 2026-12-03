@@ -7,7 +7,7 @@
 
 This file preserves the two messages in the support thread in chronological order. The second message is the 3 December response; the first message is included separately rather than duplicated from the quoted text embedded in the reply.
 
-For this public repository copy, the recipient's personal email address and private Gmail message/thread URLs are intentionally omitted. The message wording below is preserved.
+To follow the repository's privacy rule, the recipient's personal email address and private Gmail message/thread URLs are omitted. The two salutations that contained the recipient's name/account alias are redacted as `[recipient redacted]`; the remaining message wording is preserved.
 
 ---
 
@@ -17,7 +17,7 @@ For this public repository copy, the recipient's personal email address and priv
 **From:** sc-tools-support@google.com  
 **Subject:** [8-5235000042743] Your Google Search Central Support Inquiry: Case ID
 
-> Hi Sergey,
+> Hi [recipient redacted],
 >
 > Thanks for contacting the Google Search Central support team.
 >
@@ -37,7 +37,7 @@ For this public repository copy, the recipient's personal email address and priv
 **From:** sc-tools-support@google.com  
 **Subject:** Re: [8-5235000042743] Your Google Search Central Support Inquiry: Case ID
 
-> Hi TheSergey,
+> Hi [recipient redacted],
 >
 > Thanks for your patience!
 >
