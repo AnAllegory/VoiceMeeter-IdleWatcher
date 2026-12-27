@@ -39,7 +39,7 @@ The latest official GitHub Release is **v1.0.6**, published at [the v1.0.6 relea
 - CI now checks the v1.0.6 candidate version, diagnostic summary semantics, pending-marker cleanup and snapshot interval/immediate-first-snapshot contracts.
 - The source, v1.0.6 tag and stable GitHub Release are published. The Portable ZIP was initially published from `gh-pages` but was withdrawn from the public download path on 2026-11-25; ready-to-run ZIP distribution is temporarily paused while the Google Search Console and Microsoft Defender detections are investigated. The immutable tag points to the release snapshot, while subsequent documentation changes do not alter that tag. The detections remain unresolved and do not establish whether the packages are malicious or false positives.
 
-## Maintenance completed after v1.0.6
+## Post-v1.0.6 maintenance merged into main
 
 ### Independent Remote API session recovery — 2026-12-28
 
@@ -47,7 +47,8 @@ The latest official GitHub Release is **v1.0.6**, published at [the v1.0.6 relea
 - API-session retry timing now uses a dedicated timer. User-activity handling may reset the shutdown/idle timer but cannot erase the API recovery backoff.
 - The IsParametersDirty = -2 no-server path remains separate: no Logout is introduced, MacroButtons writes remain blocked while the server is absent, and the watcher continues probing for the server to return.
 - Required Interop/MacroButtons import failures are now logged after Support logging initializes and are reported to the launcher as FAILED.
-- Windows PowerShell 5.1 CI now checks these source contracts. Live recovery with VoiceMeeter still requires target-PC validation.
+- PR #52 was merged into `main` on 2026-12-28 (merge commit `3cccac5718f29746ac1301546e0eff57479144ad`). The required Windows PowerShell 5.1 workflow passed in [Actions run #181](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/52168649871), including the source contracts and PSScriptAnalyzer.
+- Live recovery with VoiceMeeter after a real IsParametersDirty = -1 result still requires target-PC validation.
 
 ## Current observations
 
@@ -125,4 +126,4 @@ The private Beta workspace should remain an archive unless there is a separate r
 
 ## Status
 
-The v1.0.2 through v1.0.6 implementation work is integrated into public `main`. PR #15 was merged on 2026-11-24. The v1.0.6 source passed static CI and the maintainer-reported target-PC runtime test; its tag and stable GitHub Release were published on 2026-11-24. The Portable ZIP initially served from `gh-pages` was withdrawn from the public download path on 2026-11-25, and ready-to-run ZIP distribution remains paused while the reported security detections are investigated. The release tag points to commit `d693ae05e28199b40ed10feae24c42b0a96d9f40`. Later source or documentation changes do not alter that published release snapshot.
+The v1.0.2 through v1.0.6 implementation work and the post-release maintenance correction from [PR #52](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/pull/52) are integrated into public `main` (latest merge commit `3cccac5718f29746ac1301546e0eff57479144ad`). The PR #52 static workflow passed ([run #181](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/52168649871)); target-PC runtime validation of its new -1 recovery behavior remains outstanding. The v1.0.6 tag and stable GitHub Release remain the latest published release, and the v1.0.6 target-PC runtime results apply to that release snapshot, not to the later recovery change. Its tag and stable GitHub Release were published on 2026-11-24. The Portable ZIP initially served from `gh-pages` was withdrawn from the public download path on 2026-11-25, and ready-to-run ZIP distribution remains paused while the reported security detections are investigated. The release tag points to commit `d693ae05e28199b40ed10feae24c42b0a96d9f40`. Later source or documentation changes do not alter that published release snapshot.
