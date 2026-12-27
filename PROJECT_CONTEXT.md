@@ -4,24 +4,27 @@
 **Current repository:** AnAllegory/VoiceMeeter-IdleWatcher  
 **Default branch:** main  
 **Visibility:** Public  
-**Source baseline:** v1.0.6 merged, target-PC validated and published as the latest stable GitHub Release  
+**Published stable release:** v1.0.6 (target-PC validated on 2026-11-24); it remains the latest official GitHub Release.
+**Current source baseline:** public `main` at merge commit `3cccac5718f29746ac1301546e0eff57479144ad` (PR #52 merged 2026-12-28). This post-release maintenance update is not a new numbered release.  
 **Status:** The v1.0.6 source integration was merged through PR #13 on 2026-11-24 (merge commit `c71b20d6f4b6987be3b66758073fe325fddb4209`). PR #15 added the published Defender notice and produced release commit `d693ae05e28199b40ed10feae24c42b0a96d9f40`, to which the immutable `v1.0.6` tag points. The stable GitHub Release and Portable ZIP were initially published on 2026-11-24. The Portable ZIP download path and public website ZIP links were withdrawn on 2026-11-25; ready-to-run ZIP distribution is temporarily paused while the Google Search Console and Microsoft Defender detections are investigated. The v1.0.6 tag and GitHub Release remain unchanged; the detections do not establish whether the packages are malicious or false positives. PR #17 reconciled release documentation on `main`; PR #18 updated the tagged source links on `gh-pages`. The v1.0.5 tag remains unchanged at `ad60060dbe45323fb7c782ba6d4aa6df6b0b502f`, with its historical discussion at [#11](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/discussions/11). The current release is [v1.0.6](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/releases/tag/v1.0.6). As of 2026-11-27, clean-guest Defender scans have completed for both historical ZIPs and extracted folders with no detections in that guest; a limited v1.0.6 missing-DLL startup-failure test and manual source review are also complete. On 2026-11-29, historical ZIP review workflow run #15 confirmed a completed Defender custom scan through matching Operational events 1000/1001 and returned no matching detection-history entries for the scanned working directory. The workflow was merged into `main` through PR #22 (merge commit `8817463fd849b710677a97f6508790729a6b0c5d`) and now supports manual runs through `workflow_dispatch`. Real-time protection, behavior monitoring and IOAV were disabled on the run #15 hosted runner, so this remains bounded evidence rather than a safety certificate; the 26 November hosted-runner attempt remains inconclusive. The host Wacatac detection, Google Search Console warning, v1.0.6 ZIP packaging cause, SmartScreen reputation and full VoiceMeeter runtime behavior remain unresolved.
 
 > For a new review or development session: read this document, REPOSITORY_LINEAGE.md, ARCHITECTURE.md, CHANGELOG.md, ROADMAP.md, SECURITY.md and AGENTS.md, then inspect the actual source files and the public modular workflow. The current source is authoritative if documentation and code ever disagree.
 
 
-## Краткая памятка для восстановления контекста (RU) — 2026-11-29
+## Краткая памятка для восстановления контекста (RU) — 2026-12-28
 
 Это главный файл передачи проекта следующему чату или сопровождающему. Он собран из канонических документов и истории репозитория, доступных файлов Библиотеки и текущего диалога; это **не полный экспорт всех прежних переписок**. Автоматически прочитать весь архив чатов не удалось, поэтому пробелы отмечены явно. Сначала прочитать этот раздел, затем технические разделы ниже и документы из карты документации. При расхождении между пересказом и репозиторием приоритет имеют актуальный исходный код, workflow и подтверждённые журналы.
 
-**Обновление на 29 ноября 2026 года:** PR #39, #42, #43, #45 и #47 по сайту, а также PR #40, #41, #44, #46 и #48 по документации объединены. PR #22 с историческим ZIP-аудитом также объединён в `main` (merge commit `8817463f`); его временная ветка удалена, а две публичные страницы аудита используют постоянную ссылку на проверенный commit. Main CI после PR #22 завершился успешно (run #171). Workflow исторической проверки теперь доступен в `main` и имеет ручной запуск через GitHub Actions (`workflow_dispatch`). Run #15 остаётся подтверждённым завершённым hosted-runner scan: события Defender 1000/1001 совпали по Scan ID, а последующий запрос истории обнаружений не вернул совпадений для проверяемой папки. На hosted runner были выключены Real-time Protection, Behavior Monitoring и IOAV; это ограниченный результат, не сертификат безопасности и не основание возобновлять ZIP-распространение. Предыдущий hosted-runner запуск 26 ноября остаётся неподтверждённым. Обе проверки CI для PR #22 прошли, Codex завершил повторный просмотр без серьёзных замечаний; замечания P1/P2 разрешены. Подробности и ограничения приведены в разделе 17 ниже.
+**Историческое обновление на 29 ноября 2026 года:** PR #39, #42, #43, #45 и #47 по сайту, а также PR #40, #41, #44, #46 и #48 по документации объединены. PR #22 с историческим ZIP-аудитом также объединён в `main` (merge commit `8817463f`); его временная ветка удалена, а две публичные страницы аудита используют постоянную ссылку на проверенный commit. Main CI после PR #22 завершился успешно (run #171). Workflow исторической проверки теперь доступен в `main` и имеет ручной запуск через GitHub Actions (`workflow_dispatch`). Run #15 остаётся подтверждённым завершённым hosted-runner scan: события Defender 1000/1001 совпали по Scan ID, а последующий запрос истории обнаружений не вернул совпадений для проверяемой папки. На hosted runner были выключены Real-time Protection, Behavior Monitoring и IOAV; это ограниченный результат, не сертификат безопасности и не основание возобновлять ZIP-распространение. Предыдущий hosted-runner запуск 26 ноября остаётся неподтверждённым. Обе проверки CI для PR #22 прошли, Codex завершил повторный просмотр без серьёзных замечаний; замечания P1/P2 разрешены. Подробности и ограничения приведены в разделе 17 ниже.
 
-**Обновление на 28 декабря 2026 года:** повторный просмотр актуального исходного кода v1.0.6 выявил ограничение восстановления клиентской сессии Remote API после IsParametersDirty = -1: раньше Logout/повторный Login выполнялись только внутри ветки, требующей достижения порога бездействия и DisplayState=Off. Подготовлено исправление с независимым планировщиком восстановления и отдельным таймером; путь -2 (сервер отсутствует) и защитные проверки Shutdown сохраняются. В том же изменении ранние ошибки импорта Interop/MacroButtons начинают записываться в журнал и возвращаться VBS как FAILED. Изменения проходят через отдельную ветку и CI; проверка живого восстановления на целевом ПК ещё требуется.
+**Обновление на 28 декабря 2026 года:** исправление восстановления клиентской сессии Remote API после IsParametersDirty = -1 объединено в `main` через [PR #52](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/pull/52) (merge commit `3cccac5718f29746ac1301546e0eff57479144ad`). Теперь Logout и повторный Login планируются независимо от порога бездействия и состояния дисплея; используется отдельный таймер восстановления. Путь -2 (сервер отсутствует) и защитные проверки Shutdown сохранены. Ошибки импорта Interop/MacroButtons теперь журналируются после инициализации Support и возвращаются VBS как FAILED. Обязательная проверка CI завершилась успешно ([run #181](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/52168649871)). Это статическая проверка; живое восстановление после -1 на целевом ПК ещё не подтверждено.
 
 ### Проект и текущее состояние
 
 - Канонический репозиторий: [AnAllegory/VoiceMeeter-IdleWatcher](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher), ветка main. Историческая Beta-ветка не является каноническим источником.
 - Последний опубликованный стабильный релиз: **v1.0.6**. Неизменяемые теги и релизы не перемещать.
+- Текущая ветка `main` включает исправление из [PR #52](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/pull/52); merge commit `3cccac5718f29746ac1301546e0eff57479144ad`. Это изменение исходников после v1.0.6, а не новый релиз.
+- Обязательный workflow для PR #52 завершился успешно: [Actions run #181](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/52168649871). Проверки статические; восстановление API после реальной ошибки -1 на целевом ПК ещё не проверено.
 - Распространение готовых ZIP-пакетов приостановлено. Не запускать ранее скачанные Portable ZIP, не отключать Defender и не восстанавливать архивы из карантина.
 - Причина предупреждений Google Search Console и Microsoft Defender **не установлена**. Нельзя называть их ложным срабатыванием или подтверждённым заражением без новых доказательств.
 - На целевом ПК Defender обнаружил в Portable ZIP v1.0.6 угрозу **Trojan:Script/Wacatac.H!ml** и поместил архив в карантин. Отдельная пользовательская проверка папки установленного приложения не зафиксировала обнаружение. Это разные проверки, и отрицательный результат папки не оправдывает ZIP.
@@ -31,41 +34,18 @@
 
 ### Лаборатория Hyper-V
 
-Хост: Windows 11 Pro 26H2, сборка 26300.10075, Intel Core i5-9400F, RAM 16 ГБ. Hyper-V и аппаратная виртуализация включены. Установка выполняется с HDD, поэтому медленная работа диска ожидаема.
+Создана отдельная VM `VM-LAB-WIN11` с Windows 11 Pro 26H2 для контролируемой проверки исторических Portable ZIP. Подробная конфигурация хоста/гостя, Secure Boot, виртуального TPM и сетевой изоляции сохранена в разделе 12. Не считать VM абсолютной границей безопасности.
 
-Создана VM VM-Test-Windows11:
-- Поколение 2; 6 ГБ RAM; 2 виртуальных процессора.
-- Сеть Default Switch.
-- Динамически расширяемый VHDX, максимальный размер 80 ГБ:
-  (host-local path omitted)
-- ISO:
-  (host-local filename/path omitted)
-- SHA-256, вычисленный PowerShell на хосте и сверенный с опубликованным значением для этого ISO:
-  3DD71E8F84BFDC0054E1C4383DB2EAC921D21952AC03B2231CB6E9610A2F7423
+### Последний статус лаборатории
 
-Первоначальная загрузка VM завершилась UEFI Boot Summary с ошибкой загрузки SCSI DVD. После временного отключения Secure Boot внутри VM установщик Windows запустился. Это наблюдаемая последовательность, но сама по себе она не доказывает окончательную причину сбоя. Secure Boot сейчас оставлен отключённым; не включать его и не менять шаблоны наугад. **Состояние виртуального TPM 2.0 в беседе не было надёжно подтверждено**: не утверждать, что он включён, пока это не проверено в параметрах VM. Виртуальный TPM Hyper-V не равен физическому TPM-чипу хоста.
-
-В гостевой Windows установлена редакция Windows 11 Pro, выбраны регион Россия и русская клавиатура. Имя гостевого компьютера подтверждено: VM-LAB-WIN11. Имя локальной учётной записи Windows не подтверждено и не должно подменяться именем компьютера.
-
-В гостя не передавались физические диски хоста и общие папки. Default Switch предоставляет сетевой доступ через хост. Это снижает прямое смешение сред, но не является абсолютной гарантией изоляции. Не включать общий доступ к папкам/буферу обмена и не подключать личный диск E: без отдельной необходимости.
-
-
-### Последние лабораторные результаты (27.11.2026)
-
-- Гостевая Windows: Windows 11 Pro 26H2, сборка 10.0.26300.9974; имя компьютера VM-LAB-WIN11. VoiceMeeter не устанавливался.
-- Defender: служба, антивирус, real-time, Behavior Monitor и IOAV включены; Security Intelligence 1.463.492.0 (обновлено 27.11.2026 07:20:29).
-- Оба архива и обе извлечённые папки прошли явные выборочные сканирования Defender без обнаружений; команды MpCmdRun завершились ExitCode=0.
-- v1.0.5 штатно открывается .NET ZipFile/tar и распаковывается Expand-Archive. v1.0.6 не читается стандартными ZIP-разборщиками; ручной разбор 8 локальных записей показал совпадение всех CRC32, и файлы были извлечены без исполнения.
-- Семь runtime/source-файлов каждого архива совпали побайтно с соответствующим исходным тегом. В v1.0.6 QUICK_START.txt корректно читается при явном UTF-8; прежнее искажение было ошибкой декодирования PowerShell 5.1.
-- В VM без сети запущен только VBS v1.0.6. Журнал подтвердил отсутствие VoicemeeterRemote64.dll. Старт завершился до компиляции C#, API Login и основного цикла; это проверка отказа, не полный рабочий тест.
-- После этой проверки пользователь самостоятельно восстановил сетевое подключение VM. Текущее состояние питания VM в этой записи не фиксируется.
+- Оба точных исторических архива и извлечённые папки были проверены Defender в гостевой Windows без обнаружений; это ограниченный отрицательный результат только для этой VM, а не оправдание хостового Wacatac-срабатывания и не сертификат безопасности пакетов.
+- v1.0.6 имеет подтверждённый дефект структуры ZIP; семь runtime/source-файлов совпали с соответствующими тегами. Тест запуска VBS без Remote API DLL завершился ожидаемым отказом до основного цикла.
+- VoiceMeeter в госте не устанавливался. Полный рабочий runtime-тест приложения в VM не проводился.
+- Подробные результаты, даты, ограничения и разделение доказательств приведены в разделе 16.
 
 ### Следующие задачи лаборатории
 
-1. Установить происхождение дефектной упаковки v1.0.6: найти исходную команду/инструмент или воспроизводимый процесс создания ZIP.
-2. Проверить SmartScreen/репутацию запуска отдельно от сканирования Defender, не восстанавливая карантинный архив и не снимая защиту.
-3. При необходимости провести отдельный контролируемый тест рабочего режима с установленным VoiceMeeter только после анализа и подготовки нового контрольного снимка; этот этап не был выполнен.
-4. Сохранить паузу публичной раздачи Portable ZIP до разрешения предупреждений и устранения/объяснения дефекта упаковки.
+Открытые вопросы по упаковщику ZIP, SmartScreen, проверке DLL и возможному контролируемому runtime-тесту перечислены в разделе 13. Публичную раздачу Portable ZIP не возобновлять, пока расследование не завершено.
 
 ### Как вести дальнейшую работу
 
@@ -405,19 +385,11 @@ The following questions remain open:
 
 Keep public Portable ZIP distribution paused. Do not restore quarantined copies, disable Defender or infer a false positive from the clean-guest results.
 
-## 14. Recovering project continuity after chat cleanup
+## 14. Handover scope and continuity
 
-This handover was compiled from the canonical repository documents and PR history, available Library files, and the current conversation. It is not a complete archive or transcript of every previous chat; the Files search available for this task surfaced Library files, not arbitrary full chat transcripts. Treat unrecorded historical details as unknown until they are recovered from an export or another primary source.
+This document is a curated project handover, not a complete archive or transcript of every previous chat. Details that are not recorded here remain unknown until recovered from a primary source. Historical Hyper-V settings and test results are records of the state at the dates shown; verify the current VM state before relying on them.
 
-The repository, not the chat list, should be the durable record. Before deleting old chats:
-
-1. Merge the documentation update and verify that PROJECT_CONTEXT.md is readable on GitHub.
-2. Start a new chat and ask it to read this file first, then REPOSITORY_LINEAGE.md, ARCHITECTURE.md, CHANGELOG.md, ROADMAP.md, SECURITY.md and AGENTS.md.
-3. Ask the new chat to report the canonical repository/release, unresolved security questions, exact Hyper-V lab state and the single next action. Correct any discrepancy while the old chats are still available.
-4. Keep a local/exported copy of important conversations or the handover if you want an additional fallback.
-5. Only then decide whether to delete old conversations.
-
-A new chat may need the repository URL or a copy of this document if it does not have repository access. Do not assume that deleting chats automatically gives a new chat access to every repository or file.
+For a new maintenance review, use the current public `main` source and workflow as the implementation truth, then read AGENTS.md, ARCHITECTURE.md and the relevant change history. Do not infer current machine, VM, Defender or Google Search Console state from an older handover entry.
 
 
 ## 15. Additional operational log reviewed (2026-11-25/26)
@@ -490,7 +462,7 @@ The maintainer's later clean Windows 11 guest tests are a separate evidence set.
 
 The merged PR #22 head (`4ac893ceb20b2fb673c491184c3fd76fa9d7cd48`) contains the reviewed workflow and the merged `main` history. Its PR-head historical-package workflow run #15 and CI run #46238788000 both passed; the latest Codex review of the pre-merge workflow commit (`36e33539e116dcf42a75fc8e5ebf426d9786dedf`) reported no major issues, and both review findings were resolved. Main CI run #171 passed on merge commit `8817463fd849b710677a97f6508790729a6b0c5d`. The workflow can now be triggered manually through `workflow_dispatch`; no new manual scan has been run as part of this documentation update. These results do not make either ZIP Defender-clean, certify the packages, explain the host Wacatac detection or resolve the Google Search Console warning. Keep historical Portable ZIP distribution paused. No conclusion of malware or false positive is made.
 
-## 18. Source maintenance review — 2026-12-28
+## 18. Source maintenance review and merge — 2026-12-28
 
 ### Confirmed source correction
 
@@ -503,7 +475,8 @@ The merged PR #22 head (`4ac893ceb20b2fb673c491184c3fd76fa9d7cd48`) contains the
 
 ### Validation boundary
 
-- CI adds static source contracts for independent recovery, timer separation, -1/-2 handling and startup-import diagnostics.
-- Static CI does not run VoiceMeeter or simulate a real Remote API error/recovery. A target-PC runtime test remains required.
+- PR #52 was merged into public `main` on 2026-12-28 (merge commit `3cccac5718f29746ac1301546e0eff57479144ad`).
+- The required `static-checks` job passed in [Actions run #181](https://github.com/AnAllegory/VoiceMeeter-IdleWatcher/actions/runs/52168649871), including Windows PowerShell 5.1 parsing, project source contracts and PSScriptAnalyzer.
+- This workflow is static: it does not run VoiceMeeter or simulate a real Remote API error/recovery. A target-PC runtime check of the new -1 recovery path remains required.
 - The v1.0.6 release tag and published release remain unchanged. This maintenance correction is not a new release.
 - The existing Portable ZIP distribution pause and unresolved security investigation are unchanged.
