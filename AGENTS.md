@@ -52,7 +52,9 @@ Before reviewing or modifying implementation:
 - Do not add GetStatus readback or a MacroButton_IsDirty call.
 - Default logical button index is 1; -1 disables synchronization.
 - Periodic and manual-refresh writes require both known API state and a confirmed running VoiceMeeter engine.
-- After IsParametersDirty = -2 confirms server teardown, do not attempt another write; retain the last API-accepted state.
+- After IsParametersDirty = -2 confirms server teardown, do not attempt another write; retain the last API-accepted state and keep the current API session so the watcher can detect a returning server.
+- Treat IsParametersDirty = -1 separately: invalidate the client session with Logout and schedule a fresh Login using a dedicated API-session retry timer, independent of idle and display conditions.
+- Keep the API-session retry timer separate from $nextApiAttempt; activity handling may reset the idle/shutdown timer but must not erase API recovery backoff.
 - A successful SetStatus result means API command acceptance, not confirmation that the UI visibly changed.
 - WriterStatus is a last-writer result/status, not current API health.
 - On graceful watcher stop, assert ON only when the API confirms that VoiceMeeter is available; otherwise retain the last accepted state.
@@ -83,7 +85,7 @@ For findings, identify the file and function/section, trigger, impact, evidence 
 
 Inspect .github/workflows/powershell-check.yml before changing CI.
 
-The public workflow checks Windows PowerShell 5.1 parsing for the main PS1, PSD1 and modules; project contracts (including the v1.0.6 version, API write gates, 300-second status-snapshot cadence, diagnostic-summary semantics, pending-marker lifecycle and the 1000ms shutdown sequence); tab indentation; C# compilation using a placeholder DLL path; the no-log gap between final safety checks and shutdown dispatch; required project documents; the VBS invalid-argument path without starting the watcher; and PSScriptAnalyzer 1.25.0 across the main script and PowerShell modules, with Error-level findings blocking and Warning/Information findings non-blocking. It does not run VoiceMeeter, connect to a real Remote API server or verify MacroButtons UI/display hardware.
+The public workflow checks Windows PowerShell 5.1 parsing for the main PS1, PSD1 and modules; project contracts (including the v1.0.6 version, API write gates, independent API-session recovery after -1, separate -2 no-server handling, dedicated API retry-timer semantics, startup import diagnostics, 300-second status-snapshot cadence, diagnostic-summary semantics, pending-marker lifecycle and the 1000ms shutdown sequence); tab indentation; C# compilation using a placeholder DLL path; the no-log gap between final safety checks and shutdown dispatch; required project documents; the VBS invalid-argument path without starting the watcher; and PSScriptAnalyzer 1.25.0 across the main script and PowerShell modules, with Error-level findings blocking and Warning/Information findings non-blocking. It does not run VoiceMeeter, connect to a real Remote API server or verify MacroButtons UI/display hardware.
 
 Never describe CI as an end-to-end runtime test. Never claim a local runtime test was executed by the assistant; attribute the 2026-11-22 runtime evidence to the maintainer.
 
