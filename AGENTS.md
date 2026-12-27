@@ -1,16 +1,16 @@
 # Review and maintenance instructions
 
-These instructions apply to the canonical public repository. REPOSITORY_LINEAGE.md records the historical modular-development workspace and the transition into this repository.
+These instructions apply to the canonical public repository. docs/archive/history/REPOSITORY_LINEAGE.md records the historical modular-development workspace and the transition into this repository.
 
 ## 1. Mandatory reading
 
 Before reviewing or modifying implementation:
 
 1. Read PROJECT_CONTEXT.md for the current baseline, maintainer-reported tests and accepted limitations.
-2. Read REPOSITORY_LINEAGE.md for the project's source history and integration decisions.
+2. Read docs/archive/history/REPOSITORY_LINEAGE.md for the project's source history and integration decisions.
 3. Read ARCHITECTURE.md for module ownership and safety flow.
 4. Read CHANGELOG.md for the sequence and rationale of earlier changes.
-5. Read the relevant README and GROK_REVIEW_BRIEF.md when the proposed change affects user-facing behavior or the historical review decision.
+5. Read the relevant README and docs/archive/history/GROK_REVIEW_BRIEF.md when the proposed change affects user-facing behavior or the historical review decision.
 6. Read ROADMAP.md before proposing new features or architectural additions.
 7. Read SECURITY.md before handling or requesting vulnerability details.
 8. Inspect all directly related source files and .github/workflows/powershell-check.yml. Source and workflow are authoritative if documentation differs.
