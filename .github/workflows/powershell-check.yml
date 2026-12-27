@@ -192,11 +192,52 @@ jobs:
             throw 'MacroButtons state readback is not part of this project.'
           }
 
-          $supportImport = $ps1.IndexOf('VoiceMeeter-IdleWatcher.Support.psm1')
-          $interopImport = $ps1.IndexOf('VoiceMeeter-IdleWatcher.Interop.psm1')
-          $macroImport = $ps1.IndexOf('VoiceMeeter-IdleWatcher.MacroButtons.psm1')
-          if (-not ($supportImport -lt $interopImport -and $interopImport -lt $macroImport)) {
-            throw 'Module import order must be Support -> Interop -> MacroButtons.'
+          $supportImport = $ps1.IndexOf('Import-Module -Name $SupportModulePath')
+          $supportInit = $ps1.IndexOf('Initialize-WatcherSupport @SupportConfig')
+          $interopImport = $ps1.IndexOf('Import-Module -Name $InteropModulePath')
+          $macroImport = $ps1.IndexOf('Import-Module -Name $MacroButtonsModulePath')
+          if (-not ($supportImport -lt $supportInit -and $supportInit -lt $interopImport -and $interopImport -lt $macroImport)) {
+            throw 'Support logging must be initialized before Interop/MacroButtons imports, preserving Support -> Interop -> MacroButtons order.'
+          }
+          $moduleImportCatchStart = $ps1.IndexOf('catch {', $macroImport)
+          $moduleImportCatchEnd = $ps1.IndexOf('if ($null -ne $ConfigLoadError)', $moduleImportCatchStart)
+          if (($moduleImportCatchStart -lt 0) -or ($moduleImportCatchEnd -le $moduleImportCatchStart)) {
+            throw 'Required module imports must have a startup-error handler.'
+          }
+          $moduleImportBlock = $ps1.Substring($interopImport, $moduleImportCatchEnd - $interopImport)
+          if (($moduleImportBlock -notmatch 'Write-Log') -or ($moduleImportBlock -notmatch "Write-StartupStatus -Status 'FAILED'")) {
+            throw 'Required module import failures must be logged and reported to the launcher immediately.'
+          }
+
+          $apiSessionRetryStart = $ps1.IndexOf('if ((-not $loginCompleted) -and ((Get-Date) -ge $nextApiSessionLoginAttempt))')
+          $apiEngineProbeStart = $ps1.IndexOf('if ($loginCompleted -and ((Get-Date) -ge $nextEngineStateProbeAt))', $apiSessionRetryStart)
+          if (($apiSessionRetryStart -lt 0) -or ($apiEngineProbeStart -le $apiSessionRetryStart)) {
+            throw 'API session re-login must be scheduled independently before the normal engine probe.'
+          }
+          $apiSessionRetryBlock = $ps1.Substring($apiSessionRetryStart, $apiEngineProbeStart - $apiSessionRetryStart)
+          if (($apiSessionRetryBlock -notmatch 'Invoke-VoiceMeeterApiLogin') -or
+              ($apiSessionRetryBlock -notmatch '\$nextApiSessionLoginAttempt') -or
+              ($apiSessionRetryBlock -match '\$displayState|\$idleMs|\$thresholdMs')) {
+            throw 'API session re-login must use its dedicated retry timer and must not depend on idle or display conditions.'
+          }
+          if ($ps1 -notmatch 'Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason ''periodic API health probe''') {
+            throw 'A periodic IsParametersDirty=-1 result must reset the client session.'
+          }
+          if ($ps1 -notmatch 'Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason ''shutdown-eligibility API probe''') {
+            throw 'A shutdown-eligibility IsParametersDirty=-1 result must reset the client session.'
+          }
+          $noServerStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -2)')
+          $clientErrorStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -1)', $noServerStart)
+          if (($noServerStart -lt 0) -or ($clientErrorStart -le $noServerStart)) {
+            throw 'Could not locate the separate no-server and client-error API branches.'
+          }
+          $noServerBlock = $ps1.Substring($noServerStart, $clientErrorStart - $noServerStart)
+          if ($noServerBlock -match 'Invoke-VoiceMeeterApiSessionRecoveryLogout') {
+            throw 'IsParametersDirty=-2 must retain the existing no-server handling without resetting the client session.'
+          }
+          if (($ps1 -notmatch '\$nextApiSessionLoginAttempt\s*=\s*\[datetime\]::MinValue') -or
+              ($ps1 -notmatch '\$nextApiSessionLoginAttempt\s*=\s*\[datetime\]::MaxValue')) {
+            throw 'The dedicated API session retry timer must have explicit initial and successful-login states.'
           }
 
           $nativePath = 'VMRIdleWatcherNative.cs'
