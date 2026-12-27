@@ -415,7 +415,7 @@ function Invoke-VoiceMeeterApiSessionRecoveryLogout {
 		}
 	}
 	catch {
-		Write-Log "Exception during VoiceMeeter API Logout for $Reason: $($_.Exception.Message). Local session state will be invalidated and a fresh Login will be attempted." -Level 'ERROR'
+		Write-Log "Exception during VoiceMeeter API Logout for ${Reason}: $($_.Exception.Message). Local session state will be invalidated and a fresh Login will be attempted." -Level 'ERROR'
 	}
 }
 
