@@ -6,6 +6,15 @@ The v1.0.0 release was published on 2026-11-19, v1.0.5 on 2026-11-22 and v1.0.6 
 
 ## [Unreleased]
 
+### Fixed
+
+- Recover a VoiceMeeter Remote API client session after IsParametersDirty returns -1 regardless of idle duration or display state. The watcher now uses a dedicated API-session retry timer, separate from shutdown/idle-cycle timing; the -2 no-server path remains unchanged.
+- Initialize Support logging before importing the Interop and MacroButtons modules. Failures importing those required modules are now logged and reported to the VBS launcher as FAILED.
+
+### Validation
+
+- Extend Windows PowerShell 5.1 CI contracts to verify independent API-session recovery, separation of -1 from -2, retry-timer independence and startup import diagnostics. These remain static checks, not a live VoiceMeeter runtime test.
+
 ### Documentation
 
 - Refresh PROJECT_CONTEXT.md as a durable recovery handover, with a Russian quick-resume section, the current Google Search Console / Microsoft Defender evidence boundaries, the Hyper-V lab configuration and explicit pending test steps.
