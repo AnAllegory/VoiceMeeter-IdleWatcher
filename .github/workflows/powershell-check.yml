@@ -226,14 +226,26 @@ jobs:
           if ($ps1 -notmatch 'Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason ''shutdown-eligibility API probe''') {
             throw 'A shutdown-eligibility IsParametersDirty=-1 result must reset the client session.'
           }
-          $noServerStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -2)')
-          $clientErrorStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -1)', $noServerStart)
-          if (($noServerStart -lt 0) -or ($clientErrorStart -le $noServerStart)) {
-            throw 'Could not locate the separate no-server and client-error API branches.'
+          $engineStateUpdateStart = $ps1.IndexOf('if ($engineStateProbe -ge 0) {', $apiEngineProbeStart)
+          $noServerStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -2) {', $engineStateUpdateStart)
+          $clientErrorStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -1) {', $noServerStart)
+          if (($engineStateUpdateStart -lt 0) -or ($noServerStart -le $engineStateUpdateStart) -or ($clientErrorStart -le $noServerStart)) {
+            throw 'Could not locate the separate no-server and client-error state-transition branches.'
           }
           $noServerBlock = $ps1.Substring($noServerStart, $clientErrorStart - $noServerStart)
-          if ($noServerBlock -match 'Invoke-VoiceMeeterApiSessionRecoveryLogout') {
-            throw 'IsParametersDirty=-2 must retain the existing no-server handling without resetting the client session.'
+          if (($noServerBlock -match 'Invoke-VoiceMeeterApiSessionRecoveryLogout') -or
+              ($noServerBlock -match '\$loginCompleted\s*=\s*\$false')) {
+            throw 'IsParametersDirty=-2 must retain the existing no-server session and wait for server return.'
+          }
+
+          $idleResetStart = $ps1.IndexOf('if ($idleMs -lt $thresholdMs) {')
+          $shutdownGateStart = $ps1.IndexOf('elseif (($displayState -eq 0)', $idleResetStart)
+          if (($idleResetStart -lt 0) -or ($shutdownGateStart -le $idleResetStart)) {
+            throw 'Could not locate the idle-cycle reset block.'
+          }
+          $idleResetBlock = $ps1.Substring($idleResetStart, $shutdownGateStart - $idleResetStart)
+          if ($idleResetBlock -match '\$nextApiSessionLoginAttempt') {
+            throw 'User activity must not reset the dedicated API-session retry timer.'
           }
           if (($ps1 -notmatch '\$nextApiSessionLoginAttempt\s*=\s*\[datetime\]::MinValue') -or
               ($ps1 -notmatch '\$nextApiSessionLoginAttempt\s*=\s*\[datetime\]::MaxValue')) {
