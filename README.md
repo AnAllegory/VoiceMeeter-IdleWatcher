@@ -20,7 +20,7 @@ The public source tree and documentation remain available in this repository for
 
 The packaged quick-start instructions are intentionally omitted until the security review is complete and the maintainer makes a new distribution decision. General runtime requirements are listed below for reference.
 
-For the history of the transition from the original monolithic implementation to the modular source, read [REPOSITORY_LINEAGE.md](REPOSITORY_LINEAGE.md).
+For the history of the transition from the original monolithic implementation to the modular source, read [REPOSITORY_LINEAGE.md](docs/archive/history/REPOSITORY_LINEAGE.md).
 
 ## Safety model
 
@@ -138,7 +138,7 @@ The maintainer-reported v1.0.6 target-PC test on 2026-11-24 confirmed the immedi
 ### Project and user documentation
 
 - [How to automatically shut down VoiceMeeter after inactivity](https://anallegory.github.io/VoiceMeeter-IdleWatcher/voice-meeter-idle-shutdown-guide-en/)
-- [Repository history and modular integration](REPOSITORY_LINEAGE.md)
+- [Repository history and modular integration](docs/archive/history/REPOSITORY_LINEAGE.md)
 - [Contributing guidelines](CONTRIBUTING.md) ([Russian version](CONTRIBUTING.ru.md))
 - [Security policy](SECURITY.md)
 - [Project roadmap and deliberate scope](ROADMAP.md)
@@ -157,6 +157,6 @@ The following files describe internal maintenance context and review history; th
 
 - [Maintainer handover and runtime evidence](PROJECT_CONTEXT.md)
 - [Review and maintenance rules](AGENTS.md)
-- [Historical technical review brief](GROK_REVIEW_BRIEF.md)
+- [Historical and investigation archive](docs/archive/README.md)
 
 The implementation and current workflow are authoritative for actual behavior. Documentation must be updated whenever source behavior changes.
