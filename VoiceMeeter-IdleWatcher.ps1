@@ -223,6 +223,7 @@ $shutdownRetryExhaustedLogged = $false
 $engineStoppedAfterShutdown = $false
 $lastShutdownCommandAt = [datetime]::MinValue
 $nextApiAttempt = [datetime]::MinValue
+$nextApiSessionLoginAttempt = [datetime]::MinValue
 $nextEngineStateProbeAt = [datetime]::MinValue
 $loginCompleted = $false
 $voiceMeeterIsRunning = $false
@@ -496,7 +497,7 @@ try {
 		while (-not [VMRIdleWatcherNative]::IsExitRequested()) {
 			try {
 				# Recover a failed client session independently of idle and display state.
-				if ((-not $loginCompleted) -and ((Get-Date) -ge $nextApiAttempt)) {
+				if ((-not $loginCompleted) -and ((Get-Date) -ge $nextApiSessionLoginAttempt)) {
 					try {
 						$relogin = Invoke-VoiceMeeterApiLogin
 						if ($relogin -ge 0) {
@@ -519,17 +520,18 @@ try {
 								Write-Log "VoiceMeeter API session re-established (Login code $relogin)."
 							}
 							$nextApiAttempt = (Get-Date).AddSeconds($PostShutdownProbeIntervalSec)
+							$nextApiSessionLoginAttempt = [datetime]::MaxValue
 						}
 						else {
 							$apiEngineStateKnown = $false
 							Write-Log "VoiceMeeter API Login recovery failed (code $relogin). Retrying in ${RetryIntervalSec}s." -Level 'ERROR'
-							$nextApiAttempt = (Get-Date).AddSeconds($RetryIntervalSec)
+							$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($RetryIntervalSec)
 						}
 					}
 					catch {
 						$apiEngineStateKnown = $false
 						Write-Log "Exception during VoiceMeeter API Login recovery: $($_.Exception.Message). Retrying in ${RetryIntervalSec}s." -Level 'ERROR'
-						$nextApiAttempt = (Get-Date).AddSeconds($RetryIntervalSec)
+						$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($RetryIntervalSec)
 					}
 				}
 
@@ -597,7 +599,7 @@ try {
 						Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason 'periodic API health probe'
 						$loginCompleted = $false
 						$nextEngineStateProbeAt = [datetime]::MaxValue
-						$nextApiAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
+						$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
 						$connectionWarningLogged = $true
 					}
 					else {
@@ -709,7 +711,7 @@ try {
 					$connectionWarningLogged = $false
 					$shutdownWarningLogged = $false
 				}
-				elseif (($displayState -eq 0) -and ((Get-Date) -ge $nextApiAttempt)) {
+				elseif (($displayState -eq 0) -and ((Get-Date) -ge $nextApiAttempt) -and $loginCompleted) {
 					Write-Log "Idle threshold reached (${idleSec}s). Checking VoiceMeeter availability..." -Level 'DEBUG'
 
 					if ($loginCompleted) {
@@ -758,7 +760,7 @@ try {
 							Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason 'shutdown-eligibility API probe'
 							$loginCompleted = $false
 							$nextEngineStateProbeAt = [datetime]::MaxValue
-							$nextApiAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
+							$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
 							$connectionWarningLogged = $true
 						}
 						elseif ($connection -lt 0) {
