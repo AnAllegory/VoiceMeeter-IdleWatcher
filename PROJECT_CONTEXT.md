@@ -34,41 +34,18 @@
 
 ### Лаборатория Hyper-V
 
-Хост: Windows 11 Pro 26H2, сборка 26300.10075, Intel Core i5-9400F, RAM 16 ГБ. Hyper-V и аппаратная виртуализация включены. Установка выполняется с HDD, поэтому медленная работа диска ожидаема.
+Создана отдельная VM `VM-LAB-WIN11` с Windows 11 Pro 26H2 для контролируемой проверки исторических Portable ZIP. Подробная конфигурация хоста/гостя, Secure Boot, виртуального TPM и сетевой изоляции сохранена в разделе 12. Не считать VM абсолютной границей безопасности.
 
-Создана VM VM-Test-Windows11:
-- Поколение 2; 6 ГБ RAM; 2 виртуальных процессора.
-- Сеть Default Switch.
-- Динамически расширяемый VHDX, максимальный размер 80 ГБ:
-  (host-local path omitted)
-- ISO:
-  (host-local filename/path omitted)
-- SHA-256, вычисленный PowerShell на хосте и сверенный с опубликованным значением для этого ISO:
-  3DD71E8F84BFDC0054E1C4383DB2EAC921D21952AC03B2231CB6E9610A2F7423
+### Последний статус лаборатории
 
-Первоначальная загрузка VM завершилась UEFI Boot Summary с ошибкой загрузки SCSI DVD. После временного отключения Secure Boot внутри VM установщик Windows запустился. Это наблюдаемая последовательность, но сама по себе она не доказывает окончательную причину сбоя. Secure Boot сейчас оставлен отключённым; не включать его и не менять шаблоны наугад. **Состояние виртуального TPM 2.0 в беседе не было надёжно подтверждено**: не утверждать, что он включён, пока это не проверено в параметрах VM. Виртуальный TPM Hyper-V не равен физическому TPM-чипу хоста.
-
-В гостевой Windows установлена редакция Windows 11 Pro, выбраны регион Россия и русская клавиатура. Имя гостевого компьютера подтверждено: VM-LAB-WIN11. Имя локальной учётной записи Windows не подтверждено и не должно подменяться именем компьютера.
-
-В гостя не передавались физические диски хоста и общие папки. Default Switch предоставляет сетевой доступ через хост. Это снижает прямое смешение сред, но не является абсолютной гарантией изоляции. Не включать общий доступ к папкам/буферу обмена и не подключать личный диск E: без отдельной необходимости.
-
-
-### Последние лабораторные результаты (27.11.2026)
-
-- Гостевая Windows: Windows 11 Pro 26H2, сборка 10.0.26300.9974; имя компьютера VM-LAB-WIN11. VoiceMeeter не устанавливался.
-- Defender: служба, антивирус, real-time, Behavior Monitor и IOAV включены; Security Intelligence 1.463.492.0 (обновлено 27.11.2026 07:20:29).
-- Оба архива и обе извлечённые папки прошли явные выборочные сканирования Defender без обнаружений; команды MpCmdRun завершились ExitCode=0.
-- v1.0.5 штатно открывается .NET ZipFile/tar и распаковывается Expand-Archive. v1.0.6 не читается стандартными ZIP-разборщиками; ручной разбор 8 локальных записей показал совпадение всех CRC32, и файлы были извлечены без исполнения.
-- Семь runtime/source-файлов каждого архива совпали побайтно с соответствующим исходным тегом. В v1.0.6 QUICK_START.txt корректно читается при явном UTF-8; прежнее искажение было ошибкой декодирования PowerShell 5.1.
-- В VM без сети запущен только VBS v1.0.6. Журнал подтвердил отсутствие VoicemeeterRemote64.dll. Старт завершился до компиляции C#, API Login и основного цикла; это проверка отказа, не полный рабочий тест.
-- После этой проверки пользователь самостоятельно восстановил сетевое подключение VM. Текущее состояние питания VM в этой записи не фиксируется.
+- Оба точных исторических архива и извлечённые папки были проверены Defender в гостевой Windows без обнаружений; это ограниченный отрицательный результат только для этой VM, а не оправдание хостового Wacatac-срабатывания и не сертификат безопасности пакетов.
+- v1.0.6 имеет подтверждённый дефект структуры ZIP; семь runtime/source-файлов совпали с соответствующими тегами. Тест запуска VBS без Remote API DLL завершился ожидаемым отказом до основного цикла.
+- VoiceMeeter в госте не устанавливался. Полный рабочий runtime-тест приложения в VM не проводился.
+- Подробные результаты, даты, ограничения и разделение доказательств приведены в разделе 16.
 
 ### Следующие задачи лаборатории
 
-1. Установить происхождение дефектной упаковки v1.0.6: найти исходную команду/инструмент или воспроизводимый процесс создания ZIP.
-2. Проверить SmartScreen/репутацию запуска отдельно от сканирования Defender, не восстанавливая карантинный архив и не снимая защиту.
-3. При необходимости провести отдельный контролируемый тест рабочего режима с установленным VoiceMeeter только после анализа и подготовки нового контрольного снимка; этот этап не был выполнен.
-4. Сохранить паузу публичной раздачи Portable ZIP до разрешения предупреждений и устранения/объяснения дефекта упаковки.
+Открытые вопросы по упаковщику ZIP, SmartScreen, проверке DLL и возможному контролируемому runtime-тесту перечислены в разделе 13. Публичную раздачу Portable ZIP не возобновлять, пока расследование не завершено.
 
 ### Как вести дальнейшую работу
 
@@ -408,19 +385,11 @@ The following questions remain open:
 
 Keep public Portable ZIP distribution paused. Do not restore quarantined copies, disable Defender or infer a false positive from the clean-guest results.
 
-## 14. Recovering project continuity after chat cleanup
+## 14. Handover scope and continuity
 
-This handover was compiled from the canonical repository documents and PR history, available Library files, and the current conversation. It is not a complete archive or transcript of every previous chat; the Files search available for this task surfaced Library files, not arbitrary full chat transcripts. Treat unrecorded historical details as unknown until they are recovered from an export or another primary source.
+This document is a curated project handover, not a complete archive or transcript of every previous chat. Details that are not recorded here remain unknown until recovered from a primary source. Historical Hyper-V settings and test results are records of the state at the dates shown; verify the current VM state before relying on them.
 
-The repository, not the chat list, should be the durable record. Before deleting old chats:
-
-1. Merge the documentation update and verify that PROJECT_CONTEXT.md is readable on GitHub.
-2. Start a new chat and ask it to read this file first, then REPOSITORY_LINEAGE.md, ARCHITECTURE.md, CHANGELOG.md, ROADMAP.md, SECURITY.md and AGENTS.md.
-3. Ask the new chat to report the canonical repository/release, unresolved security questions, exact Hyper-V lab state and the single next action. Correct any discrepancy while the old chats are still available.
-4. Keep a local/exported copy of important conversations or the handover if you want an additional fallback.
-5. Only then decide whether to delete old conversations.
-
-A new chat may need the repository URL or a copy of this document if it does not have repository access. Do not assume that deleting chats automatically gives a new chat access to every repository or file.
+For a new maintenance review, use the current public `main` source and workflow as the implementation truth, then read AGENTS.md, ARCHITECTURE.md and the relevant change history. Do not infer current machine, VM, Defender or Google Search Console state from an older handover entry.
 
 
 ## 15. Additional operational log reviewed (2026-11-25/26)
