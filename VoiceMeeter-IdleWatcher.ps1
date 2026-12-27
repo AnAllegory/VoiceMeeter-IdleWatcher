@@ -940,8 +940,12 @@ try {
 			}
 
 			$waitMilliseconds = $CheckIntervalSec * 1000
-			if ($nextApiAttempt -gt (Get-Date)) {
-				$millisecondsUntilApiAttempt = [int][math]::Ceiling(($nextApiAttempt - (Get-Date)).TotalMilliseconds)
+			$nextScheduledAttemptAt = $nextApiAttempt
+			if (-not $loginCompleted) {
+				$nextScheduledAttemptAt = $nextApiSessionLoginAttempt
+			}
+			if ($nextScheduledAttemptAt -gt (Get-Date)) {
+				$millisecondsUntilApiAttempt = [int][math]::Ceiling(($nextScheduledAttemptAt - (Get-Date)).TotalMilliseconds)
 				$waitMilliseconds = [Math]::Min($waitMilliseconds, [Math]::Max(100, $millisecondsUntilApiAttempt))
 			}
 
