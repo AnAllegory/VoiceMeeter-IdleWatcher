@@ -248,6 +248,16 @@ jobs:
           if ($idleResetBlock -match '\$nextApiSessionLoginAttempt') {
             throw 'User activity must not reset the dedicated API-session retry timer.'
           }
+          $waitDeadlineStart = $ps1.IndexOf('$nextScheduledAttemptAt = $nextApiAttempt')
+          $waitResultPosition = $ps1.IndexOf('$waitResult = [VMRIdleWatcherNative]::WaitForWatcherEvent', $waitDeadlineStart)
+          if (($waitDeadlineStart -lt 0) -or ($waitResultPosition -le $waitDeadlineStart)) {
+            throw 'Could not locate the wait-deadline selection before the watcher event wait.'
+          }
+          $waitDeadlineBlock = $ps1.Substring($waitDeadlineStart, $waitResultPosition - $waitDeadlineStart)
+          if (($waitDeadlineBlock -notmatch 'if \(-not \$loginCompleted\)') -or
+              ($waitDeadlineBlock -notmatch '\$nextScheduledAttemptAt\s*=\s*\$nextApiSessionLoginAttempt')) {
+            throw 'The watcher wait must wake at the dedicated API-session retry deadline while the client session is invalid.'
+          }
           if (($ps1 -notmatch '\$nextApiSessionLoginAttempt\s*=\s*\[datetime\]::MinValue') -or
               ($ps1 -notmatch '\$nextApiSessionLoginAttempt\s*=\s*\[datetime\]::MaxValue')) {
             throw 'The dedicated API session retry timer must have explicit initial and successful-login states.'
