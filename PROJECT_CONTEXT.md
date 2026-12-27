@@ -1,6 +1,6 @@
 # VoiceMeeter IdleWatcher — Project Context / Handover
 
-**Last reviewed:** 2026-11-29  
+**Last reviewed:** 2026-12-28  
 **Current repository:** AnAllegory/VoiceMeeter-IdleWatcher  
 **Default branch:** main  
 **Visibility:** Public  
@@ -15,6 +15,8 @@
 Это главный файл передачи проекта следующему чату или сопровождающему. Он собран из канонических документов и истории репозитория, доступных файлов Библиотеки и текущего диалога; это **не полный экспорт всех прежних переписок**. Автоматически прочитать весь архив чатов не удалось, поэтому пробелы отмечены явно. Сначала прочитать этот раздел, затем технические разделы ниже и документы из карты документации. При расхождении между пересказом и репозиторием приоритет имеют актуальный исходный код, workflow и подтверждённые журналы.
 
 **Обновление на 29 ноября 2026 года:** PR #39, #42, #43, #45 и #47 по сайту, а также PR #40, #41, #44, #46 и #48 по документации объединены. PR #22 с историческим ZIP-аудитом также объединён в `main` (merge commit `8817463f`); его временная ветка удалена, а две публичные страницы аудита используют постоянную ссылку на проверенный commit. Main CI после PR #22 завершился успешно (run #171). Workflow исторической проверки теперь доступен в `main` и имеет ручной запуск через GitHub Actions (`workflow_dispatch`). Run #15 остаётся подтверждённым завершённым hosted-runner scan: события Defender 1000/1001 совпали по Scan ID, а последующий запрос истории обнаружений не вернул совпадений для проверяемой папки. На hosted runner были выключены Real-time Protection, Behavior Monitoring и IOAV; это ограниченный результат, не сертификат безопасности и не основание возобновлять ZIP-распространение. Предыдущий hosted-runner запуск 26 ноября остаётся неподтверждённым. Обе проверки CI для PR #22 прошли, Codex завершил повторный просмотр без серьёзных замечаний; замечания P1/P2 разрешены. Подробности и ограничения приведены в разделе 17 ниже.
+
+**Обновление на 28 декабря 2026 года:** повторный просмотр актуального исходного кода v1.0.6 выявил ограничение восстановления клиентской сессии Remote API после IsParametersDirty = -1: раньше Logout/повторный Login выполнялись только внутри ветки, требующей достижения порога бездействия и DisplayState=Off. Подготовлено исправление с независимым планировщиком восстановления и отдельным таймером; путь -2 (сервер отсутствует) и защитные проверки Shutdown сохраняются. В том же изменении ранние ошибки импорта Interop/MacroButtons начинают записываться в журнал и возвращаться VBS как FAILED. Изменения проходят через отдельную ветку и CI; проверка живого восстановления на целевом ПК ещё требуется.
 
 ### Проект и текущее состояние
 
@@ -265,6 +267,7 @@ The public modular workflow is .github/workflows/powershell-check.yml. It runs o
 
 The workflow performs:
 - Windows PowerShell 5.1 parsing for the main script and PowerShell modules.
+- Static source-contract checks for independent API-session recovery after -1, the separate -2 no-server path, dedicated retry-timer behavior and startup import diagnostics.
 - Static project-contract checks for the v1.0.6 version, the 1000ms sequence, final safety validation, the STATEONLY invariant, no-readback contract, API write gates, diagnostic-summary semantics, pending-marker lifecycle and 300-second status-snapshot cadence.
 - Tab-indentation checks for source files.
 - C# interop compilation after the DLL marker is replaced with a placeholder path.
@@ -486,3 +489,21 @@ PR #22 was merged into `main` on 2026-11-29 (merge commit `8817463fd849b710677a9
 The maintainer's later clean Windows 11 guest tests are a separate evidence set. Both exact ZIPs and extracted folders received explicit MpCmdRun scans with ExitCode=0 and no threats reported; the guest had Defender real-time protection, behavior monitoring and IOAV enabled with Security Intelligence 1.463.492.0. These remain bounded negative results for that guest only. They do not explain the host Wacatac detection, certify the packages, or justify resuming distribution.
 
 The merged PR #22 head (`4ac893ceb20b2fb673c491184c3fd76fa9d7cd48`) contains the reviewed workflow and the merged `main` history. Its PR-head historical-package workflow run #15 and CI run #46238788000 both passed; the latest Codex review of the pre-merge workflow commit (`36e33539e116dcf42a75fc8e5ebf426d9786dedf`) reported no major issues, and both review findings were resolved. Main CI run #171 passed on merge commit `8817463fd849b710677a97f6508790729a6b0c5d`. The workflow can now be triggered manually through `workflow_dispatch`; no new manual scan has been run as part of this documentation update. These results do not make either ZIP Defender-clean, certify the packages, explain the host Wacatac detection or resolve the Google Search Console warning. Keep historical Portable ZIP distribution paused. No conclusion of malware or false positive is made.
+
+## 18. Source maintenance review — 2026-12-28
+
+### Confirmed source correction
+
+- The periodic API health probe already called IsParametersDirty(), but an unexpected -1 result only invalidated the API state. The actual Logout/re-login path was inside the shutdown-eligibility branch, which required the idle threshold and DisplayState=Off. A client-session error during normal active use could therefore remain unrecovered indefinitely.
+- The watcher now resets the client session after -1 and schedules a fresh Login independently of idle duration and display state.
+- API recovery uses a dedicated $nextApiSessionLoginAttempt timer. The existing $nextApiAttempt remains responsible for shutdown/idle timing; activity-driven idle-cycle resets cannot erase the API recovery backoff.
+- The -2 no-server path is intentionally unchanged: it does not force Logout, blocks MacroButtons writes while the server is absent, and continues probing for the server to return.
+- Required Interop/MacroButtons imports now happen after Support logging is initialized. Import failures are written to the log and reported to the VBS launcher as FAILED.
+- The final idle/display/STOP validation, 1000ms MacroButtons allowance, single-writer STATEONLY rule, no-readback rule, and resource-cleanup design are preserved.
+
+### Validation boundary
+
+- CI adds static source contracts for independent recovery, timer separation, -1/-2 handling and startup-import diagnostics.
+- Static CI does not run VoiceMeeter or simulate a real Remote API error/recovery. A target-PC runtime test remains required.
+- The v1.0.6 release tag and published release remain unchanged. This maintenance correction is not a new release.
+- The existing Portable ZIP distribution pause and unresolved security investigation are unchanged.
