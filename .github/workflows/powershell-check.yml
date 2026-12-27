@@ -226,7 +226,8 @@ jobs:
           if ($ps1 -notmatch 'Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason ''shutdown-eligibility API probe''') {
             throw 'A shutdown-eligibility IsParametersDirty=-1 result must reset the client session.'
           }
-          $engineStateUpdateStart = $ps1.IndexOf('if ($engineStateProbe -ge 0) {', $apiEngineProbeStart)
+          $apiCategoryEnd = $ps1.IndexOf('$lastLoggedApiProbeCategory = $apiProbeCategory', $apiEngineProbeStart)
+          $engineStateUpdateStart = $ps1.IndexOf('if ($engineStateProbe -ge 0) {', $apiCategoryEnd)
           $noServerStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -2) {', $engineStateUpdateStart)
           $clientErrorStart = $ps1.IndexOf('elseif ($engineStateProbe -eq -1) {', $noServerStart)
           if (($engineStateUpdateStart -lt 0) -or ($noServerStart -le $engineStateUpdateStart) -or ($clientErrorStart -le $noServerStart)) {
