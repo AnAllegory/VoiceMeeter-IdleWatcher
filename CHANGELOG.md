@@ -17,6 +17,7 @@ The v1.0.0 release was published on 2026-11-19, v1.0.5 on 2026-11-22 and v1.0.6 
 
 ### Documentation
 
+- Reorganize maintainer and historical documentation: replace the oversized current handover with a concise status guide, move dated investigation/history records under `docs/archive/`, update internal links and retain CI presence checks for the archived records. No runtime source, dependencies, release tags, releases or distribution artifacts are changed.
 - Synchronize the README files, architecture, roadmap and maintainer handover with PR #52, its merge commit `3cccac5718f29746ac1301546e0eff57479144ad` and successful static CI run #181. State explicitly that target-PC runtime validation of the new -1 recovery path is still pending and that v1.0.6 remains the latest published release.
 - Refresh PROJECT_CONTEXT.md as a durable recovery handover, with a Russian quick-resume section, the current Google Search Console / Microsoft Defender evidence boundaries, the Hyper-V lab configuration and explicit pending test steps.
 - Record the current chat-reset procedure and the rule to preserve unknowns as unknowns. Documentation only; no runtime source, dependencies, CI, tags, releases or distribution artifacts are changed.
