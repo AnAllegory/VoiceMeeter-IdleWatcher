@@ -39,6 +39,16 @@ The latest official GitHub Release is **v1.0.6**, published at [the v1.0.6 relea
 - CI now checks the v1.0.6 candidate version, diagnostic summary semantics, pending-marker cleanup and snapshot interval/immediate-first-snapshot contracts.
 - The source, v1.0.6 tag and stable GitHub Release are published. The Portable ZIP was initially published from `gh-pages` but was withdrawn from the public download path on 2026-11-25; ready-to-run ZIP distribution is temporarily paused while the Google Search Console and Microsoft Defender detections are investigated. The immutable tag points to the release snapshot, while subsequent documentation changes do not alter that tag. The detections remain unresolved and do not establish whether the packages are malicious or false positives.
 
+## Maintenance completed after v1.0.6
+
+### Independent Remote API session recovery — 2026-12-28
+
+- A periodic IsParametersDirty = -1 result now invalidates the client session, performs Logout and schedules a fresh Login independently of idle duration and display state.
+- API-session retry timing now uses a dedicated timer. User-activity handling may reset the shutdown/idle timer but cannot erase the API recovery backoff.
+- The IsParametersDirty = -2 no-server path remains separate: no Logout is introduced, MacroButtons writes remain blocked while the server is absent, and the watcher continues probing for the server to return.
+- Required Interop/MacroButtons import failures are now logged after Support logging initializes and are reported to the launcher as FAILED.
+- Windows PowerShell 5.1 CI now checks these source contracts. Live recovery with VoiceMeeter still requires target-PC validation.
+
 ## Current observations
 
 These are observations, not confirmed defects requiring immediate code changes.

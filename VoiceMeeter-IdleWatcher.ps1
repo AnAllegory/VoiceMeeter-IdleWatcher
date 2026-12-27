@@ -122,8 +122,6 @@ $InteropModulePath = Join-Path -Path $ScriptDir -ChildPath 'VoiceMeeter-IdleWatc
 $MacroButtonsModulePath = Join-Path -Path $ScriptDir -ChildPath 'VoiceMeeter-IdleWatcher.MacroButtons.psm1'
 
 Import-Module -Name $SupportModulePath -Force -DisableNameChecking -ErrorAction Stop
-Import-Module -Name $InteropModulePath -Force -DisableNameChecking -ErrorAction Stop
-Import-Module -Name $MacroButtonsModulePath -Force -DisableNameChecking -ErrorAction Stop
 
 $SupportConfig = @{
 	LogFile = $LogFile
@@ -136,6 +134,16 @@ $SupportConfig = @{
 	StartupStatusFile = $StartupStatusFile
 }
 Initialize-WatcherSupport @SupportConfig
+
+try {
+	Import-Module -Name $InteropModulePath -Force -DisableNameChecking -ErrorAction Stop
+	Import-Module -Name $MacroButtonsModulePath -Force -DisableNameChecking -ErrorAction Stop
+}
+catch {
+	Write-Log "Failed to import a required watcher module: $($_.Exception.Message)" -Level 'ERROR'
+	Write-StartupStatus -Status 'FAILED'
+	throw
+}
 
 if ($null -ne $ConfigLoadError) {
 	Write-Log "Failed to load config file '$ConfigFile': $ConfigLoadError" -Level 'ERROR'
@@ -215,6 +223,7 @@ $shutdownRetryExhaustedLogged = $false
 $engineStoppedAfterShutdown = $false
 $lastShutdownCommandAt = [datetime]::MinValue
 $nextApiAttempt = [datetime]::MinValue
+$nextApiSessionLoginAttempt = [datetime]::MinValue
 $nextEngineStateProbeAt = [datetime]::MinValue
 $loginCompleted = $false
 $voiceMeeterIsRunning = $false
@@ -393,6 +402,23 @@ catch {
 	throw
 }
 
+function Invoke-VoiceMeeterApiSessionRecoveryLogout {
+	param([Parameter(Mandatory = $true)][string]$Reason)
+
+	try {
+		$recoveryLogout = [VMRIdleWatcherNative]::Logout()
+		if ($recoveryLogout -ge 0) {
+			Write-Log "VoiceMeeter API Logout succeeded during $Reason (code $recoveryLogout). A fresh Login is scheduled."
+		}
+		else {
+			Write-Log "VoiceMeeter API Logout failed during $Reason (code $recoveryLogout). Local session state will be invalidated and a fresh Login will be attempted." -Level 'ERROR'
+		}
+	}
+	catch {
+		Write-Log "Exception during VoiceMeeter API Logout for ${Reason}: $($_.Exception.Message). Local session state will be invalidated and a fresh Login will be attempted." -Level 'ERROR'
+	}
+}
+
 Write-Log "=== Starting VoiceMeeter-IdleWatcher v$WatcherVersion ==="
 Write-Log "IdleMinutes = $ResolvedIdleMinutes | CheckInterval = ${CheckIntervalSec}s | RetryInterval = ${RetryIntervalSec}s | ShutdownCommandLimit = $ShutdownCommandLimit | DebugMode = $ResolvedDebugMode"
 Write-Log "MacroButtons indicator policy: ON while VoiceMeeter is confirmed available; STATEONLY only; button ID = $MacroButtonLogicalIndex; periodic sync = ${MacroButtonSyncIntervalSec}s."
@@ -470,6 +496,45 @@ try {
 		# ==================== Main loop ====================
 		while (-not [VMRIdleWatcherNative]::IsExitRequested()) {
 			try {
+				# Recover a failed client session independently of idle and display state.
+				if ((-not $loginCompleted) -and ((Get-Date) -ge $nextApiSessionLoginAttempt)) {
+					try {
+						$relogin = Invoke-VoiceMeeterApiLogin
+						if ($relogin -ge 0) {
+							$loginCompleted = $true
+							$voiceMeeterIsRunning = ($relogin -eq 0)
+							$apiEngineStateKnown = $true
+							$macroButtonOffForPendingShutdown = $false
+							if ($voiceMeeterIsRunning) {
+								Invoke-MacroButtonStateSync -DesiredState 1 -Force
+							}
+							else {
+								Write-Log 'API session re-established, but VoiceMeeter is not running. MacroButtons synchronization remains paused until engine availability is confirmed.' -Level 'DEBUG'
+							}
+							$nextEngineStateProbeAt = (Get-Date).AddSeconds($CheckIntervalSec)
+							$connectionWarningLogged = ($relogin -eq 1)
+							if ($relogin -eq 1) {
+								Write-Log 'VoiceMeeter API session re-established; the engine is not running yet.'
+							}
+							else {
+								Write-Log "VoiceMeeter API session re-established (Login code $relogin)."
+							}
+							$nextApiAttempt = (Get-Date).AddSeconds($PostShutdownProbeIntervalSec)
+							$nextApiSessionLoginAttempt = [datetime]::MaxValue
+						}
+						else {
+							$apiEngineStateKnown = $false
+							Write-Log "VoiceMeeter API Login recovery failed (code $relogin). Retrying in ${RetryIntervalSec}s." -Level 'ERROR'
+							$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($RetryIntervalSec)
+						}
+					}
+					catch {
+						$apiEngineStateKnown = $false
+						Write-Log "Exception during VoiceMeeter API Login recovery: $($_.Exception.Message). Retrying in ${RetryIntervalSec}s." -Level 'ERROR'
+						$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($RetryIntervalSec)
+					}
+				}
+
 				if ($loginCompleted -and ((Get-Date) -ge $nextEngineStateProbeAt)) {
 					$engineStateProbe = [VMRIdleWatcherNative]::IsParametersDirty()
 					$nextEngineStateProbeAt = (Get-Date).AddSeconds($CheckIntervalSec)
@@ -529,9 +594,17 @@ try {
 							$macroButtonOffForPendingShutdown = $false
 						}
 					}
+					elseif ($engineStateProbe -eq -1) {
+						$apiEngineStateKnown = $false
+						Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason 'periodic API health probe'
+						$loginCompleted = $false
+						$nextEngineStateProbeAt = [datetime]::MaxValue
+						$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
+						$connectionWarningLogged = $true
+					}
 					else {
 						$apiEngineStateKnown = $false
-						# -1 and undocumented errors mean API/client state is unknown, not that the engine stopped.
+						# Undocumented errors mean API/client state is unknown, not that the engine stopped.
 						# Keep the last confirmed engine state and do not request a false MacroButton OFF.
 					}
 				}
@@ -638,41 +711,10 @@ try {
 					$connectionWarningLogged = $false
 					$shutdownWarningLogged = $false
 				}
-				elseif (($displayState -eq 0) -and ((Get-Date) -ge $nextApiAttempt)) {
+				elseif (($displayState -eq 0) -and ((Get-Date) -ge $nextApiAttempt) -and $loginCompleted) {
 					Write-Log "Idle threshold reached (${idleSec}s). Checking VoiceMeeter availability..." -Level 'DEBUG'
 
-					if (-not $loginCompleted) {
-						$relogin = Invoke-VoiceMeeterApiLogin
-
-						if ($relogin -ge 0) {
-							$loginCompleted = $true
-							$voiceMeeterIsRunning = ($relogin -eq 0)
-							$apiEngineStateKnown = $true
-							# Successful re-login resolves the engine state, whether running or stopped.
-							$macroButtonOffForPendingShutdown = $false
-							if ($voiceMeeterIsRunning) {
-								Invoke-MacroButtonStateSync -DesiredState 1 -Force
-							}
-							else {
-								Write-Log 'API session re-established, but VoiceMeeter is not running. MacroButtons synchronization remains paused until engine availability is confirmed.' -Level 'DEBUG'
-							}
-							$nextEngineStateProbeAt = (Get-Date).AddSeconds($CheckIntervalSec)
-							$connectionWarningLogged = ($relogin -eq 1)
-							if ($relogin -eq 1) {
-								Write-Log 'VoiceMeeter API session re-established; the engine is not running yet.'
-							}
-							else {
-								Write-Log "VoiceMeeter API session re-established (Login code $relogin)."
-							}
-							$nextApiAttempt = (Get-Date).AddSeconds($PostShutdownProbeIntervalSec)
-						}
-						else {
-							$apiEngineStateKnown = $false
-							Write-Log "VoiceMeeter API Login recovery failed (code $relogin). Retrying in ${RetryIntervalSec}s." -Level 'ERROR'
-							$nextApiAttempt = (Get-Date).AddSeconds($RetryIntervalSec)
-						}
-					}
-					else {
+					if ($loginCompleted) {
 						$connection = [VMRIdleWatcherNative]::IsParametersDirty()
 						Write-Log "Shutdown/recovery IsParametersDirty probe returned $connection." -Level 'DEBUG'
 
@@ -715,30 +757,11 @@ try {
 						}
 						elseif ($connection -eq -1) {
 							$apiEngineStateKnown = $false
-							if (-not $connectionWarningLogged) {
-								Write-Log 'VoiceMeeter API returned -1 (unexpected client error). Closing the client session before re-login.' -Level 'WARN'
-								$connectionWarningLogged = $true
-							}
-							else {
-								Write-Log 'VoiceMeeter API still returns -1. Attempting client-session recovery.' -Level 'DEBUG'
-							}
-
-							try {
-								$recoveryLogout = [VMRIdleWatcherNative]::Logout()
-								$loginCompleted = $false
-								if ($recoveryLogout -ge 0) {
-									Write-Log "VoiceMeeter API client Logout succeeded during recovery (code $recoveryLogout). Re-login scheduled."
-								}
-								else {
-									Write-Log "VoiceMeeter API recovery Logout returned error $recoveryLogout. Local session state invalidated; a fresh Login will be attempted and may request another Logout." -Level 'ERROR'
-								}
-								$nextApiAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
-							}
-							catch {
-								$loginCompleted = $false
-								Write-Log "Exception during VoiceMeeter API recovery Logout: $($_.Exception.Message). Local session state invalidated; fresh Login scheduled." -Level 'ERROR'
-								$nextApiAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
-							}
+							Invoke-VoiceMeeterApiSessionRecoveryLogout -Reason 'shutdown-eligibility API probe'
+							$loginCompleted = $false
+							$nextEngineStateProbeAt = [datetime]::MaxValue
+							$nextApiSessionLoginAttempt = (Get-Date).AddSeconds($ApiSessionRecoveryRetryIntervalSec)
+							$connectionWarningLogged = $true
 						}
 						elseif ($connection -lt 0) {
 							$apiEngineStateKnown = $false
@@ -917,8 +940,12 @@ try {
 			}
 
 			$waitMilliseconds = $CheckIntervalSec * 1000
-			if ($nextApiAttempt -gt (Get-Date)) {
-				$millisecondsUntilApiAttempt = [int][math]::Ceiling(($nextApiAttempt - (Get-Date)).TotalMilliseconds)
+			$nextScheduledAttemptAt = $nextApiAttempt
+			if (-not $loginCompleted) {
+				$nextScheduledAttemptAt = $nextApiSessionLoginAttempt
+			}
+			if ($nextScheduledAttemptAt -gt (Get-Date)) {
+				$millisecondsUntilApiAttempt = [int][math]::Ceiling(($nextScheduledAttemptAt - (Get-Date)).TotalMilliseconds)
 				$waitMilliseconds = [Math]::Min($waitMilliseconds, [Math]::Max(100, $millisecondsUntilApiAttempt))
 			}
 

@@ -61,6 +61,8 @@
 
 [Voicemeeter SDK](https://github.com/vburel2018/Voicemeeter-SDK) служит справочным источником по объявлениям функций API, кодам возврата и константам режимов MacroButtons. См. [заголовочный файл API](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/VoicemeeterRemote.h) и [полный пример клиента на C, example0](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/example0/vmr_client.c). Это только справочные материалы, а не зависимости приложения: IdleWatcher использует DLL Remote API, установленную вместе с VoiceMeeter, и не включает бинарные файлы SDK в свой состав.
 
+Неожиданный результат IsParametersDirty = -1 приводит к сбросу клиентской сессии и запланированному повторному Login независимо от бездействия и состояния дисплея. Результат -2 означает отсутствие сервера Remote API: этот случай обрабатывается отдельно, watcher ждёт возвращения сервера и не пытается отправлять команды MacroButtons.
+
 ### Ограничение при ручном закрытии VoiceMeeter
 
 При ручном закрытии VoiceMeeter watcher может обнаружить остановку движка/API только после того, как сервер Remote API уже стал недоступен (IsParametersDirty = -2). Через исчезнувший сервер отправить STATEONLY OFF невозможно, поэтому последнее принятое состояние индикатора может остаться ON. Это принятое ограничение жизненного цикла API. Когда VoiceMeeter снова станет доступен, watcher установит ON.

@@ -110,9 +110,10 @@ If the feature is disabled or OFF is not accepted, the optional wait is skipped.
 ### API result handling
 
 - IsParametersDirty() >= 0: Remote API is responding; the source separately determines whether the engine is confirmed running.
-- -2: no Remote API server. This is the known unavailable transition; writes are skipped and the last accepted indicator state is retained.
-- -1 or another undocumented negative result: API/client state is not safely resolved. The watcher must not treat an unknown result as proof that the engine stopped or send an OFF transition on that assumption.
-- Login success and engine availability are distinct facts.
+- -2: no Remote API server. This is the known unavailable transition; writes are skipped and the last accepted indicator state is retained. The watcher keeps the existing session and probes for the server to return.
+- -1: unexpected client/API error. The watcher invalidates the client session, calls Logout and schedules a fresh Login using ApiSessionRecoveryRetryIntervalSec. This recovery runs independently of the idle threshold and display state.
+- Other undocumented negative results remain unknown; they are not treated as proof that the engine stopped and do not trigger an OFF transition.
+- Login success and engine availability are distinct facts. The API-session retry timer is separate from the shutdown/idle retry timer, so user activity cannot reset the API recovery backoff.
 
 ### DLL selection and C# marker contract
 
@@ -245,9 +246,10 @@ Watcher не использует GetStatus для обратного считы
 ### Обработка результатов API
 
 - IsParametersDirty() >= 0: Remote API отвечает; состояние запущенного движка дополнительно определяется исходным кодом.
-- -2: сервер Remote API отсутствует. Записи пропускаются, последнее принятое состояние индикатора сохраняется.
-- -1 или другое недокументированное отрицательное значение: состояние API/клиента не разрешено безопасным образом. Не следует считать неизвестный результат доказательством остановки движка или на этом основании отправлять OFF.
-- Успешный Login и доступность движка — разные факты.
+- -2: сервер Remote API отсутствует. Записи пропускаются, последнее принятое состояние индикатора сохраняется. Watcher оставляет текущую сессию и проверяет, не появился ли сервер снова.
+- -1: неожиданная ошибка клиента/API. Watcher инвалидирует клиентскую сессию, вызывает Logout и планирует новый Login через ApiSessionRecoveryRetryIntervalSec. Это восстановление работает независимо от порога бездействия и состояния дисплея.
+- Другие недокументированные отрицательные результаты остаются неизвестными; они не считаются доказательством остановки движка и не вызывают перехода OFF.
+- Успешный Login и доступность движка — разные факты. Таймер восстановления API отделён от таймера выключения/цикла бездействия, поэтому пользовательская активность не сбрасывает задержку повторного Login.
 
 ### Выбор DLL и контракт маркера C#
 

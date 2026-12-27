@@ -61,6 +61,8 @@ The status snapshot distinguishes Desired, LastAccepted, WriterStatus and LastAc
 
 The [Voicemeeter SDK](https://github.com/vburel2018/Voicemeeter-SDK) is a reference for API declarations, return codes and MacroButtons mode constants. See its [API header](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/VoicemeeterRemote.h) and [example0 C client](https://github.com/vburel2018/Voicemeeter-SDK/blob/main/example0/vmr_client.c). These are reference materials, not runtime dependencies: IdleWatcher uses the Remote API DLL installed with VoiceMeeter and does not bundle SDK binaries.
 
+An unexpected IsParametersDirty result of -1 triggers a client-session reset and a scheduled Login retry independently of idle/display conditions. A result of -2 means the Remote API server is absent; that path remains separate and waits for the server to return without attempting MacroButtons writes.
+
 ### Manual VoiceMeeter Exit limitation
 
 When VoiceMeeter is closed manually, the watcher may learn that the engine/API has stopped only after the Remote API server is already unavailable (IsParametersDirty = -2). It cannot send STATEONLY OFF through a server that has disappeared, so the last accepted indicator state may remain ON. This is an accepted API lifecycle limitation. When VoiceMeeter becomes available again, the watcher asserts ON.
